@@ -60,7 +60,7 @@ void main() {
 
     expect(find.byType(AlertDialog), findsNothing);
     expect(find.byType(SettingsScreen), findsNothing);
-    expect(find.text('LUCI MOBILE'), findsOneWidget);
+    expect(find.text('ROUTER'), findsOneWidget);
     final version = tester.widget<AdaptiveFormValueRow>(
       find.byType(AdaptiveFormValueRow),
     );

@@ -1,11 +1,8 @@
-import java.util.Properties
-import java.io.FileInputStream
-
-val keystoreProperties = Properties()
-val keystorePropertiesFile = rootProject.file("key.properties")
-if (keystorePropertiesFile.exists()) {
-    keystoreProperties.load(FileInputStream(keystorePropertiesFile))
-}
+// The release key lives outside the repo and the cloud: ~/.secrets/luci-android.jks, its password in
+// luci-android.pass. Without them, release builds come out unsigned.
+val secrets = File(System.getProperty("user.home"), ".secrets")
+val releaseKey = File(secrets, "luci-android.jks")
+val releasePassword = File(secrets, "luci-android.pass")
 
 plugins {
     id("com.android.application")
@@ -15,7 +12,7 @@ plugins {
 }
 
 android {
-    namespace = "com.cogwheel.LuCIMobile"
+    namespace = "local.luci.android"
     compileSdk = 37
     ndkVersion = "28.2.13676358"
 
@@ -28,32 +25,28 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.cogwheel.LuCIMobile"
-        // You can update the following values to match your application needs.
-        // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = flutter.minSdkVersion
+        applicationId = "local.luci.android"
+        // The icon is an adaptive one only, which Android knows from 8 on.
+        minSdk = 26
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
 
     signingConfigs {
-        if (keystorePropertiesFile.exists()) {
+        if (releaseKey.exists() && releasePassword.exists()) {
             create("release") {
-                storeFile = file(keystoreProperties["storeFile"] as String)
-                storePassword = keystoreProperties["storePassword"] as String
-                keyAlias = keystoreProperties["keyAlias"] as String
-                keyPassword = keystoreProperties["keyPassword"] as String
+                storeFile = releaseKey
+                storePassword = releasePassword.readText().trim()
+                keyAlias = "luci"
+                keyPassword = storePassword
             }
         }
     }
 
     buildTypes {
         getByName("release") {
-            if (keystorePropertiesFile.exists()) {
-                signingConfig = signingConfigs.getByName("release")
-            }
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
@@ -61,9 +54,14 @@ android {
                 "proguard-rules.pro"
             )
         }
+        // Both install beside the release, never over it. Escale's test build talks to them, as it checks that
+        // the two are signed with one key. Profile is a test build at a release's speed.
         getByName("debug") {
-            // Debug builds use the default debug signing config
-            // No custom keystore required for debug builds
+            applicationIdSuffix = ".debug"
+        }
+        maybeCreate("profile").apply {
+            applicationIdSuffix = ".debug"
+            isDebuggable = true
         }
     }
 
@@ -72,6 +70,14 @@ android {
         includeInApk = false
         // Disables dependency metadata when building Android App Bundles (for Google Play)
         includeInBundle = false
+    }
+}
+
+// A test build is handed around as a file, so it is packed small; a release is packed the way it runs best.
+androidComponents {
+    onVariants(selector().withBuildType("profile")) {
+        it.packaging.jniLibs.useLegacyPackaging.set(true)
+        it.packaging.dex.useLegacyPackaging.set(true)
     }
 }
 

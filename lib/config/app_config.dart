@@ -1,6 +1,9 @@
 class AppConfig {
-  // GitHub repository URL - update this with your actual repository
   static const String githubRepositoryUrl =
+      'https://github.com/CommanderSouza/luCI-android';
+
+  // The app this one is a fork of
+  static const String upstreamRepositoryUrl =
       'https://github.com/cogwheel0/luci-mobile';
 
   // GitHub issues URL

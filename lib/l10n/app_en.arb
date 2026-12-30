@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appTitle": "LuCI Mobile",
+  "appTitle": "Router",
   "appTagline": "OpenWrt Router Control",
   "dashboard": "Dashboard",
   "clients": "Clients",
@@ -158,6 +158,7 @@
   "versionLabel": "Version",
   "aboutDescription": "A mobile client for OpenWrt routers.",
   "openSourceDescription": "Open source and free to use.",
+  "basedOnUpstream": "Based on LuCI Mobile by cogwheel0",
   "couldNotOpenRepository": "Could not open repository",
   "githubRepository": "GitHub Repository",
   "deviceManagement": "Device Management",
@@ -536,7 +537,7 @@
   "scanWaitMessage": "This may take a few seconds",
   "scanEmptyMessage": "Select a radio and tap Scan\nto find nearby WiFi networks",
   "noWirelessRadios": "No wireless radios detected.\nMake sure your router has wireless interfaces.",
-  "availableNetworks": "AVAILABLE NETWORKS",
+  "availableNetworks": "Available networks",
   "networksFound": "{count} found",
   "@networksFound": {
     "placeholders": {
@@ -545,7 +546,7 @@
       }
     }
   },
-  "hiddenNetworks": "HIDDEN NETWORKS",
+  "hiddenNetworks": "Hidden networks",
   "hiddenNetwork": "(Hidden Network)",
   "networkSummary": "{band} • Ch. {channel} • {signal} dBm",
   "@networkSummary": {
