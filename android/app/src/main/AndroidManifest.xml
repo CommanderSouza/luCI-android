@@ -40,6 +40,12 @@
             </intent-filter>
         </receiver>
 
+        <!-- Answers Escale alone, which it knows by its certificate: local/escale/integration/EscaleProvider.kt -->
+        <provider
+            android:name=".ShareWithEscale"
+            android:authorities="${applicationId}.escale"
+            android:exported="true" />
+
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

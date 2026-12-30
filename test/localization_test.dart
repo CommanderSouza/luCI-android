@@ -24,6 +24,7 @@ void main() {
         'cs',
         'sk',
         'pl',
+        'pt',
       },
     );
 

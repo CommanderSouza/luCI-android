@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart' hide Icons;
 import 'package:luci_mobile/design/icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,6 +13,8 @@ import 'package:luci_mobile/screens/dashboard_screen.dart';
 import 'package:luci_mobile/screens/insights_screen.dart';
 import 'package:luci_mobile/screens/network_screen.dart';
 import 'package:luci_mobile/screens/settings_screen.dart';
+import 'package:luci_mobile/services/launch_request.dart';
+import 'package:luci_mobile/services/share_with_escale.dart';
 import 'package:luci_mobile/widgets/luci_navigation_enhancements.dart';
 import 'package:luci_mobile/widgets/platform_ui/platform_ui.dart';
 
@@ -28,11 +32,42 @@ class _MainScreenState extends ConsumerState<MainScreen> {
   LuciTab _selected = LuciTab.dashboard;
   String? _pendingInterface;
 
+  /// What the launcher searches the clients for.
+  String? _search;
+
   @override
   void initState() {
     super.initState();
     if (widget.initialTab != null) _selected = widget.initialTab!;
     _pendingInterface = widget.interfaceToScroll;
+    LaunchRequests.listen(_show);
+  }
+
+  @override
+  void dispose() {
+    LaunchRequests.stop();
+    super.dispose();
+  }
+
+  /// Shows what the launcher opened the app for.
+  void _show(LaunchRequest request) {
+    if (!mounted) return;
+    Navigator.of(context).popUntil((route) => route.isFirst);
+    final appState = ref.read(appStateProvider);
+    if (request.search case final search?) {
+      setState(() {
+        _search = search;
+        _selected = LuciTab.clients;
+      });
+    }
+    final router = appState.routers
+        .where((r) => escaleIdOf(r) == request.router)
+        .firstOrNull;
+    if (router == null || appState.isRebooting) return;
+    _select(LuciTab.dashboard);
+    if (router.id != appState.selectedRouter?.id) {
+      unawaited(appState.selectRouter(router.id, context: context));
+    }
   }
 
   @override
@@ -58,13 +93,19 @@ class _MainScreenState extends ConsumerState<MainScreen> {
       pendingInterface: _pendingInterface,
       onConsumed: _clearPendingInterface,
     ),
-    LuciTab.clients => const ClientsScreen(),
+    LuciTab.clients => ClientsScreen(
+      key: ValueKey(_search),
+      initialSearch: _search,
+    ),
     LuciTab.insights => const InsightsScreen(),
     LuciTab.settings => const SettingsScreen(),
   };
 
   void _select(LuciTab tab) {
-    setState(() => _selected = tab);
+    setState(() {
+      _selected = tab;
+      if (tab != LuciTab.clients) _search = null;
+    });
     if (tab != LuciTab.network) _clearPendingInterface();
   }
 

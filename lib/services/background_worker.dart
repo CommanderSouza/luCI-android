@@ -384,10 +384,10 @@ Future<RouterObservation?> _observe(
           }),
     ]);
 
-    final dump = _payload(results[0]);
-    final leaseData = _payload(results[1]);
+    final dump = ubusPayload(results[0]);
+    final leaseData = ubusPayload(results[1]);
     final leases = leaseData is Map ? leaseData['dhcp_leases'] : null;
-    final sysInfo = _payload(results[2]);
+    final sysInfo = ubusPayload(results[2]);
 
     final wan = wanStateFrom(dump);
     // An unreadable interface dump is not a router with no uplink; there is
@@ -407,7 +407,7 @@ Future<RouterObservation?> _observe(
 }
 
 /// Unwraps ubus's `[status, data]` envelope.
-dynamic _payload(dynamic result) =>
+dynamic ubusPayload(dynamic result) =>
     result is List && result.length > 1 && result[0] == 0 ? result[1] : null;
 
 /// The WAN block in the shape `EventDeriver.observe` expects, or null when
@@ -419,7 +419,6 @@ dynamic _payload(dynamic result) =>
 /// one. A name alone was not enough: on an LTE or tethered uplink named
 /// `mobile` or `usb0` the WAN was reported permanently down, and no
 /// transition could ever fire.
-@visibleForTesting
 Map<String, dynamic>? wanStateFrom(dynamic dump) {
   final interfaces = dump is Map ? dump['interface'] : null;
   if (interfaces is! List) return null;

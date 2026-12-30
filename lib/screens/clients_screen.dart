@@ -22,7 +22,9 @@ import 'package:luci_mobile/l10n/luci_localizations.dart';
 import 'package:luci_mobile/widgets/platform_ui/platform_ui.dart';
 
 class ClientsScreen extends ConsumerStatefulWidget {
-  const ClientsScreen({super.key});
+  const ClientsScreen({super.key, this.initialSearch});
+
+  final String? initialSearch;
 
   @override
   ConsumerState<ClientsScreen> createState() => _ClientsScreenState();
@@ -42,7 +44,8 @@ class _ClientsScreenState extends ConsumerState<ClientsScreen> {
   @override
   void initState() {
     super.initState();
-    _searchController = TextEditingController();
+    _searchController = TextEditingController(text: widget.initialSearch);
+    _searchQuery = _searchController.text;
     _searchController.addListener(() {
       if (_searchQuery != _searchController.text) {
         setState(() {
