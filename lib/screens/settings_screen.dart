@@ -171,17 +171,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 Text(context.l10n.aboutDescription),
                 Text(context.l10n.openSourceDescription),
                 const SizedBox(height: 16),
-                TextButton.icon(
+                AdaptiveButton(
                   onPressed: () =>
                       _open(context, AppConfig.githubRepositoryUrl),
-                  icon: const Icon(Icons.link),
-                  label: Text(context.l10n.githubRepository),
+                  materialIcon: Icons.link,
+                  sfSymbol: const SFSymbol('link'),
+                  label: context.l10n.githubRepository,
+                  style: AdaptiveButtonStyle.plain,
                 ),
-                TextButton.icon(
+                AdaptiveButton(
                   onPressed: () =>
                       _open(context, AppConfig.upstreamRepositoryUrl),
-                  icon: const Icon(Icons.link),
-                  label: Text(context.l10n.basedOnUpstream),
+                  materialIcon: Icons.link,
+                  sfSymbol: const SFSymbol('link'),
+                  label: context.l10n.basedOnUpstream,
+                  style: AdaptiveButtonStyle.plain,
                 ),
               ],
             ),
