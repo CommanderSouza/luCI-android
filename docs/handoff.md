@@ -39,7 +39,7 @@ flutter pub get
 dart format --output=none --set-exit-if-changed .
 flutter analyze --fatal-infos
 dart tool/platform_ui_lint.dart
-flutter test                                    # 858 tests and the look tests
+flutter test                                    # 861 tests, and 176 look tests
 LOOK=/tmp/look flutter test test/look           # a picture of 44 views, light and dark, roundness 0 and 24
 flutter build apk --profile --target-platform android-arm64   # test build, local.luci.android.debug
 flutter build apk --release --target-platform android-arm64
@@ -50,7 +50,14 @@ types. CI runs it that way only for a push onto an earlier `main`, so not for th
 
 ## Never tried
 
-@@TRIED@@
+Tried: the test build on a simulated phone (Android 14, x86-64) against a small pretend router over HTTP. Signing in, signing in
+again by itself, the dashboard with live traffic, a search and a router opened from outside, cold and warm. An app that posed as a
+test Escale got the routers' state, also after a force stop and with the router off; `adb shell content call` was refused. The
+minified release build, signed with a throwaway key, signed in there too, and again by itself after a force stop.
+
+Not tried: a real router, HTTPS and the router's own certificate, saving any setting to a router, a real phone, the theme following a
+real Escale, notifications in the background, two routers at once in the widget, and a release Escale asking a release Router, which needs
+the two release keys.
 
 ## To test on the phone, most important first
 

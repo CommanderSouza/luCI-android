@@ -53,6 +53,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 ///     LOOK=/tmp/look LOOK_ONLY=dashboard flutter test test/look
 void main() {
   final folder = Platform.environment['LOOK'];
+  if (folder != null) Directory(folder).createSync(recursive: true);
   final only = Platform.environment['LOOK_ONLY'];
 
   setUpAll(() async {
