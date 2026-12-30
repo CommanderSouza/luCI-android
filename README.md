@@ -26,7 +26,8 @@ time, the router goes back to what it had by itself.
 ## With Escale
 
 - **Colours, roundness and look** follow the launcher as they change there. Without Escale the colours are the phone's.
-- **Escale's page for connected apps** shows the routers and how they are. A widget does the same on the home screen.
+- **A widget in Escale** shows the routers: whether their internet works, how many devices they have and since when they are
+  on. A tap opens that router here. Escale's search can look for a device here too.
 - What the two exchange is only a router's name and its state. Passwords, addresses, network names and devices stay in this
   app, and Escale cannot change anything on a router. Only Escale can ask, which the app checks by its signing key.
 

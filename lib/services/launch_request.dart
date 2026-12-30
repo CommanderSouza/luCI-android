@@ -7,9 +7,12 @@ typedef LaunchRequest = ({String? router, String? search});
 /// Asks MainActivity.kt what the app was opened for.
 abstract final class LaunchRequests {
   static const _channel = MethodChannel('local.luci/launch');
+  static Object? _listener;
 
-  /// Calls [show] with what waits now, and again when something comes.
-  static void listen(void Function(LaunchRequest) show) {
+  /// Calls [show] with what waits now, and again when something comes. Until
+  /// somebody listens, what the app was opened for waits in MainActivity.kt.
+  /// Returns what ends it.
+  static VoidCallback listen(void Function(LaunchRequest) show) {
     Future<void> take() async {
       try {
         final waiting = await _channel.invokeMapMethod<String, String>('take');
@@ -20,11 +23,13 @@ abstract final class LaunchRequests {
       }
     }
 
+    _listener = show;
     _channel.setMethodCallHandler((call) async {
       if (call.method == 'asked') await take();
     });
     take();
+    return () {
+      if (_listener == show) _channel.setMethodCallHandler(null);
+    };
   }
-
-  static void stop() => _channel.setMethodCallHandler(null);
 }

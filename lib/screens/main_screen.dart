@@ -35,24 +35,32 @@ class _MainScreenState extends ConsumerState<MainScreen> {
   /// What the launcher searches the clients for.
   String? _search;
 
+  VoidCallback? _stopListening;
+
   @override
   void initState() {
     super.initState();
     if (widget.initialTab != null) _selected = widget.initialTab!;
     _pendingInterface = widget.interfaceToScroll;
-    LaunchRequests.listen(_show);
+    // Flutter also builds this screen under the splash screen, where nobody is
+    // signed in yet. What the app was opened for waits for the real one.
+    final appState = ref.read(appStateProvider);
+    if (appState.isAuthenticated || appState.reviewerModeEnabled) {
+      _stopListening = LaunchRequests.listen(_show);
+    }
   }
 
   @override
   void dispose() {
-    LaunchRequests.stop();
+    _stopListening?.call();
     super.dispose();
   }
 
   /// Shows what the launcher opened the app for.
   void _show(LaunchRequest request) {
     if (!mounted) return;
-    Navigator.of(context).popUntil((route) => route.isFirst);
+    final here = ModalRoute.of(context);
+    Navigator.of(context).popUntil((route) => route == here || route.isFirst);
     final appState = ref.read(appStateProvider);
     if (request.search case final search?) {
       setState(() {
