@@ -1,11 +1,13 @@
 import 'dart:io' show Platform;
 
+import 'package:luci_mobile/design/icons.dart';
+
 import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoButton, CupertinoNavigationBar;
 import 'package:luci_mobile/widgets/luci_app_bar.dart';
 import 'package:luci_mobile/widgets/platform_ui/platform_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Icons;
 
 /// The system log's bar: a back button, a title and two actions.
 Widget _logBar({VoidCallback? onRefresh}) => MaterialApp(

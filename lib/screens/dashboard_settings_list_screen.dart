@@ -1,4 +1,5 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Icons;
+import 'package:luci_mobile/design/icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:luci_mobile/main.dart';
 import 'package:luci_mobile/widgets/luci_app_bar.dart';
@@ -78,54 +79,19 @@ class DashboardSettingsListScreen extends ConsumerWidget {
                 );
               },
             )
-          : ListView.separated(
-              padding: EdgeInsets.symmetric(
-                vertical: LuciSpacing.sm,
-                horizontal: LuciSpacing.md,
-              ),
+          : EscaleListView(
               itemBuilder: (context, index) {
                 final r = routers[index];
                 final title = r.lastKnownHostname?.isNotEmpty == true
                     ? r.lastKnownHostname!
                     : r.ipAddress;
-                return Card(
-                  elevation: 2,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: ListTile(
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 8,
-                    ),
-                    leading: Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).colorScheme.primaryContainer,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Icon(
-                        Icons.router,
-                        color: Theme.of(context).colorScheme.onPrimaryContainer,
-                        size: 22,
-                      ),
-                    ),
-                    title: Text(
-                      title,
-                      style: const TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                    subtitle: Text(r.ipAddress),
-                    trailing: Icon(
-                      Icons.arrow_forward_ios,
-                      size: 16,
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-                    onTap: () => open(r.id),
-                  ),
+                return ListTile(
+                  leading: const Icon(Icons.router),
+                  title: Text(title),
+                  subtitle: Text(r.ipAddress),
+                  onTap: () => open(r.id),
                 );
               },
-              separatorBuilder: (context, index) =>
-                  SizedBox(height: LuciSpacing.sm),
               itemCount: routers.length,
             ),
     );

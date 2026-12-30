@@ -1,6 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:luci_mobile/design/icons.dart';
 import 'package:flutter/services.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Icons;
 
 import 'adaptive_anchored_menu.dart';
 import 'adaptive_selection_controls.dart';

@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:luci_mobile/design/escale_theme.dart';
+
 /// Standardized spacing constants for consistent layout
 class LuciSpacing {
   static const double xs = 4.0; // Micro spacing
@@ -10,47 +12,44 @@ class LuciSpacing {
   static const double xxl = 48.0; // Section spacing
 }
 
-/// Standardized text styles for consistent typography
+/// The app's text styles, by what they are for: Material's roles as Escale
+/// uses them, without weights or sizes of their own.
 class LuciTextStyles {
   static TextStyle sectionHeader(BuildContext context) {
-    return Theme.of(context).textTheme.titleSmall!.copyWith(
-      color: Theme.of(context).colorScheme.primary,
-      fontWeight: FontWeight.w900,
-      letterSpacing: 1.2,
+    final theme = Theme.of(context);
+    return theme.textTheme.titleSmall!.copyWith(
+      color: theme.colorScheme.secondary,
     );
   }
 
   static TextStyle cardTitle(BuildContext context) {
-    return Theme.of(context).textTheme.titleMedium!.copyWith(
-      fontWeight: FontWeight.bold,
-      color: Theme.of(context).colorScheme.onSurface,
+    final theme = Theme.of(context);
+    return theme.textTheme.titleMedium!.copyWith(
+      color: theme.colorScheme.onSurface,
     );
   }
 
   static TextStyle cardSubtitle(BuildContext context) {
-    return Theme.of(context).textTheme.bodySmall!.copyWith(
-      color: Theme.of(context).colorScheme.onSurfaceVariant,
-      fontSize: 12,
-      fontWeight: FontWeight.w400,
-      letterSpacing: 0.1,
+    final theme = Theme.of(context);
+    return theme.textTheme.bodyMedium!.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
     );
   }
 
-  static TextStyle detailLabel(BuildContext context) {
-    return Theme.of(context).textTheme.bodySmall!
-        .copyWith(color: Theme.of(context).colorScheme.onSurface);
-  }
+  static TextStyle detailLabel(BuildContext context) => cardSubtitle(context);
 
   static TextStyle detailValue(BuildContext context) {
-    return Theme.of(context).textTheme.bodyMedium!.copyWith(
-      fontWeight: FontWeight.w500,
-      color: Theme.of(context).colorScheme.onSurface,
+    final theme = Theme.of(context);
+    return theme.textTheme.bodyMedium!.copyWith(
+      color: theme.colorScheme.onSurface,
     );
   }
 
   static TextStyle errorText(BuildContext context) {
-    return Theme.of(context).textTheme.bodyMedium!
-        .copyWith(color: Theme.of(context).colorScheme.onErrorContainer);
+    final theme = Theme.of(context);
+    return theme.textTheme.bodyMedium!.copyWith(
+      color: theme.colorScheme.onErrorContainer,
+    );
   }
 }
 
@@ -74,59 +73,40 @@ class LuciAnimations {
   static const Curve elastic = Curves.elasticOut;
 }
 
-/// Standardized card design system
+/// A card as Escale draws it: `surfaceBright` on the screen's
+/// `surfaceContainer`, without an outline or a shadow.
 class LuciCardStyles {
-  static BorderRadius standardRadius = BorderRadius.circular(16.0);
-  static BorderRadius largeRadius = BorderRadius.circular(20.0);
+  static BorderRadius get standardRadius => EscaleShapes.medium;
 
   static BoxDecoration standardCard(
     BuildContext context, {
-    bool isElevated = false,
     bool isSelected = false,
   }) {
     final colorScheme = Theme.of(context).colorScheme;
     return BoxDecoration(
-      color: colorScheme.surface,
+      color: isSelected
+          ? colorScheme.secondaryContainer
+          : colorScheme.surfaceBright,
       borderRadius: standardRadius,
-      border: Border.all(
-        color: isSelected
-            ? colorScheme.primary.withValues(alpha: 0.3)
-            : colorScheme.outlineVariant.withValues(alpha: 0.2),
-        width: isSelected ? 2 : 1,
-      ),
-      boxShadow: isElevated
-          ? [
-              BoxShadow(
-                color: Theme.of(context).shadowColor.withValues(alpha: 0.1),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
-              ),
-            ]
-          : null,
     );
   }
 
   static Widget standardCardWrapper({
     required BuildContext context,
     required Widget child,
-    bool isElevated = false,
     bool isSelected = false,
     VoidCallback? onTap,
     EdgeInsets? margin,
     EdgeInsets? padding,
   }) {
     return Container(
-      margin: margin ?? const EdgeInsets.symmetric(vertical: LuciSpacing.sm),
-      decoration: standardCard(
-        context,
-        isElevated: isElevated,
-        isSelected: isSelected,
-      ),
+      margin: margin ?? const EdgeInsets.symmetric(vertical: 6),
+      decoration: standardCard(context, isSelected: isSelected),
       child: Material(
         color: Colors.transparent,
         borderRadius: standardRadius,
+        clipBehavior: Clip.antiAlias,
         child: InkWell(
-          borderRadius: standardRadius,
           onTap: onTap,
           child: Padding(
             padding: padding ?? const EdgeInsets.all(LuciSpacing.md),
@@ -150,25 +130,31 @@ class LuciStatusIndicators {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: isActive ? Colors.green : colorScheme.error,
+        color: isActive ? colorScheme.primary : colorScheme.error,
         shape: BoxShape.circle,
-        border: Border.all(color: colorScheme.surface, width: 1.5),
       ),
     );
   }
 
+  /// A short word on a state, such as an interface that is off.
   static Widget statusChip(BuildContext context, String label, bool isActive) {
     final colorScheme = Theme.of(context).colorScheme;
-    return Chip(
-      label: Text(label),
-      labelStyle: Theme.of(context).textTheme.labelSmall?.copyWith(
-        color: isActive ? colorScheme.onPrimary : colorScheme.onError,
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: isActive
+            ? colorScheme.secondaryContainer
+            : colorScheme.errorContainer,
+        borderRadius: EscaleShapes.small,
       ),
-      backgroundColor: isActive
-          ? colorScheme.primary.withValues(alpha: 0.8)
-          : colorScheme.error.withValues(alpha: 0.7),
-      visualDensity: VisualDensity.compact,
-      padding: EdgeInsets.zero,
+      child: Text(
+        label,
+        style: Theme.of(context).textTheme.labelMedium?.copyWith(
+          color: isActive
+              ? colorScheme.onSecondaryContainer
+              : colorScheme.onErrorContainer,
+        ),
+      ),
     );
   }
 }

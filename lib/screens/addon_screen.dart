@@ -118,7 +118,7 @@ class _AddonScreenState extends ConsumerState<AddonScreen> {
         onRefresh: () async => ref.invalidate(addonProvider(spec)),
         child: async.when(
           loading: () => const Padding(
-            padding: EdgeInsets.all(LuciSpacing.md),
+            padding: EdgeInsets.all(kEscaleMargin),
             child: LuciCardSkeleton(contentLines: 5),
           ),
           error: (error, _) => LuciMessageState(
@@ -191,7 +191,7 @@ class _Form extends StatelessWidget {
     final l10n = context.l10n;
 
     return ListView(
-      padding: const EdgeInsets.all(LuciSpacing.md),
+      padding: const EdgeInsets.all(kEscaleMargin),
       physics: const AlwaysScrollableScrollPhysics(),
       children: [
         Text(
@@ -307,7 +307,6 @@ class _FieldTile extends StatelessWidget {
             helperMaxLines: 2,
             suffixText: field.suffix,
             errorText: bad ? l10n.addonOutOfRange(field.min, field.max) : null,
-            border: const OutlineInputBorder(),
           ),
         );
 
@@ -325,7 +324,6 @@ class _FieldTile extends StatelessWidget {
             labelText: label,
             helperText: help,
             helperMaxLines: 2,
-            border: const OutlineInputBorder(),
           ),
         );
 
@@ -338,7 +336,6 @@ class _FieldTile extends StatelessWidget {
             labelText: label,
             helperText: help,
             helperMaxLines: 2,
-            border: const OutlineInputBorder(),
           ),
           items: [
             for (final v in field.values)

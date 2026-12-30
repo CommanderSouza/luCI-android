@@ -1,10 +1,10 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Icons;
+import 'package:luci_mobile/design/icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import 'package:luci_mobile/widgets/luci_loading_states.dart';
 import 'package:luci_mobile/l10n/app_localizations.dart';
-import 'package:luci_mobile/design/luci_design_system.dart';
 import 'package:luci_mobile/l10n/luci_localizations.dart';
 import 'package:luci_mobile/models/router_event.dart';
 import 'package:luci_mobile/state/event_feed_notifier.dart';
@@ -61,9 +61,8 @@ class EventFeedScreen extends ConsumerWidget {
                 itemBuilder: (context, i) =>
                     _EventRow(event: events[events.length - 1 - i]),
               )
-            : ListView.separated(
+            : EscaleListView(
                 itemCount: events.length,
-                separatorBuilder: (_, _) => const Divider(height: 1),
                 // Newest first: the reason you opened this screen is almost
                 // always the most recent thing that happened.
                 itemBuilder: (context, i) =>
@@ -89,10 +88,7 @@ class _EventRow extends StatelessWidget {
       EventSeverity.info => scheme.primary,
     };
 
-    final icon = CircleAvatar(
-      backgroundColor: color.withValues(alpha: 0.12),
-      child: Icon(_icon(event.kind), color: color, size: 20),
-    );
+    final icon = Icon(_icon(event.kind), color: color);
     final when = DateFormat.yMMMd().add_Hm().format(event.at);
     if (PlatformUiCapabilities.isIOS) {
       return AdaptiveListRow(
@@ -104,7 +100,7 @@ class _EventRow extends StatelessWidget {
     return ListTile(
       leading: icon,
       title: Text(_title(l10n, event)),
-      subtitle: Text(when, style: LuciTextStyles.cardSubtitle(context)),
+      subtitle: Text(when),
     );
   }
 

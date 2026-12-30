@@ -1,10 +1,13 @@
 import 'dart:async';
+
+import 'package:luci_mobile/design/icons.dart';
+
 import 'dart:collection';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Icons;
 import 'package:luci_mobile/l10n/luci_localizations.dart';
 import 'package:dio/dio.dart';
 import 'package:dio/io.dart';

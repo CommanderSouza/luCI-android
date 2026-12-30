@@ -1,4 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Icons;
+import 'package:luci_mobile/design/escale_theme.dart';
+import 'package:luci_mobile/design/icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:luci_mobile/main.dart';
 import 'package:luci_mobile/models/wifi_scan_result.dart';
@@ -196,12 +198,8 @@ class _WifiScanScreenState extends ConsumerState<WifiScanScreen>
     showAdaptiveFormSheet<void>(
       context: context,
       material: const AdaptiveFormMaterialPresentation.bottomSheet(
-        // The sheet draws its own handle.
-        showDragHandle: false,
+        showDragHandle: true,
         useSafeArea: true,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-        ),
       ),
       builder: (context) => _ConnectBottomSheet(
         network: network,
@@ -226,7 +224,6 @@ class _WifiScanScreenState extends ConsumerState<WifiScanScreen>
       appBar: LuciAppBar(
         title: context.l10n.wifiScanner,
         showBack: true,
-        elevation: 0,
         backgroundColor: grouped?.withValues(alpha: 0.94),
       ),
       body: Column(
@@ -293,19 +290,6 @@ class _WifiScanScreenState extends ConsumerState<WifiScanScreen>
         LuciSpacing.md,
         LuciSpacing.md,
       ),
-      // On iOS the controls sit on the grouped background with the results.
-      decoration: PlatformUiCapabilities.isIOS
-          ? null
-          : BoxDecoration(
-              color: colorScheme.surface,
-              boxShadow: [
-                BoxShadow(
-                  color: colorScheme.shadow.withValues(alpha: 0.05),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -313,83 +297,52 @@ class _WifiScanScreenState extends ConsumerState<WifiScanScreen>
           if (PlatformUiCapabilities.isIOS)
             _iosRadioPicker(context)
           else
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: colorScheme.outline.withValues(alpha: 0.3),
-                ),
-                color: colorScheme.surfaceContainerLow,
-              ),
-              child: DropdownButtonHideUnderline(
-                child: DropdownButton<String>(
-                  value: _selectedRadio,
-                  isExpanded: true,
-                  icon: Icon(
-                    Icons.arrow_drop_down,
-                    color: colorScheme.onSurfaceVariant,
-                  ),
-                  hint: Text(
-                    context.l10n.selectRadio,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                  items: _radioDevices.map((device) {
-                    final radioName = device['radioName'] ?? '';
-                    final ssid = device['ssid'] ?? '';
-                    final band = device['band'] ?? '';
-                    final label = band.isNotEmpty
-                        ? '$radioName ($band)'
-                        : radioName;
-                    final subtitle = ssid != radioName && ssid.isNotEmpty
-                        ? ssid
-                        : null;
-                    return DropdownMenuItem<String>(
-                      value: radioName,
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.router,
-                            size: 18,
-                            color: colorScheme.primary,
-                          ),
-                          const SizedBox(width: 8),
-                          Flexible(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  label,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: theme.textTheme.bodyMedium,
+            EscaleDropdown<String>(
+              value: _selectedRadio,
+              icon: Icons.router,
+              hint: context.l10n.selectRadio,
+              items: _radioDevices.map((device) {
+                final radioName = device['radioName'] ?? '';
+                final ssid = device['ssid'] ?? '';
+                final band = device['band'] ?? '';
+                final label = band.isNotEmpty
+                    ? '$radioName ($band)'
+                    : radioName;
+                final subtitle = ssid != radioName && ssid.isNotEmpty
+                    ? ssid
+                    : null;
+                return DropdownMenuItem<String>(
+                  value: radioName,
+                  child: Row(
+                    children: [
+                      Flexible(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(label, overflow: TextOverflow.ellipsis),
+                            if (subtitle != null)
+                              Text(
+                                subtitle,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: colorScheme.onSurfaceVariant,
                                 ),
-                                if (subtitle != null)
-                                  Text(
-                                    subtitle,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: theme.textTheme.bodySmall?.copyWith(
-                                      color: colorScheme.onSurfaceVariant,
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          ),
-                        ],
+                              ),
+                          ],
+                        ),
                       ),
-                    );
-                  }).toList(),
-                  onChanged: (_isScanning || _isRestarting)
-                      ? null
-                      : (value) {
-                          setState(() {
-                            _selectedRadio = value;
-                          });
-                        },
-                ),
-              ),
+                    ],
+                  ),
+                );
+              }).toList(),
+              onChanged: (_isScanning || _isRestarting)
+                  ? null
+                  : (value) {
+                      setState(() {
+                        _selectedRadio = value;
+                      });
+                    },
             ),
           const SizedBox(height: 10),
           // Scan + Restart Radio buttons row
@@ -405,10 +358,10 @@ class _WifiScanScreenState extends ConsumerState<WifiScanScreen>
                         label: context.l10n.stopScan,
                         materialIcon: Icons.stop,
                         style: AdaptiveButtonStyle.bordered,
-                        color: colorScheme.error.withValues(alpha: 0.5),
+                        color: colorScheme.outlineVariant,
                         textColor: colorScheme.error,
                         padding: const EdgeInsets.symmetric(vertical: 12),
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: EscaleShapes.medium,
                         useSmoothRectangleBorder: false,
                       )
                     : AdaptiveButton(
@@ -418,7 +371,7 @@ class _WifiScanScreenState extends ConsumerState<WifiScanScreen>
                         label: context.l10n.scanNetworks,
                         materialIcon: Icons.radar,
                         padding: const EdgeInsets.symmetric(vertical: 12),
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: EscaleShapes.medium,
                         useSmoothRectangleBorder: false,
                       ),
               ),
@@ -436,10 +389,10 @@ class _WifiScanScreenState extends ConsumerState<WifiScanScreen>
                       : context.l10n.restartRadio,
                   materialIcon: Icons.restart_alt,
                   style: AdaptiveButtonStyle.bordered,
-                  color: colorScheme.primary.withValues(alpha: 0.5),
+                  color: colorScheme.outlineVariant,
                   textColor: colorScheme.primary,
                   padding: const EdgeInsets.symmetric(vertical: 12),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: EscaleShapes.medium,
                   useSmoothRectangleBorder: false,
                 ),
               ),
@@ -520,7 +473,6 @@ class _WifiScanScreenState extends ConsumerState<WifiScanScreen>
             context.l10n.scanningNetworks,
             style: theme.textTheme.titleMedium?.copyWith(
               color: colorScheme.onSurface,
-              fontWeight: FontWeight.w500,
             ),
           ),
           const SizedBox(height: LuciSpacing.sm),
@@ -540,16 +492,12 @@ class _WifiScanScreenState extends ConsumerState<WifiScanScreen>
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(
-            Icons.wifi_find,
-            size: 64,
-            color: colorScheme.onSurfaceVariant.withValues(alpha: 0.4),
-          ),
-          const SizedBox(height: LuciSpacing.md),
+          Icon(Icons.wifi_find, size: 64, color: colorScheme.onSurfaceVariant),
+          const SizedBox(height: 24),
           Text(
             _error ?? context.l10n.scanEmptyMessage,
             textAlign: TextAlign.center,
-            style: theme.textTheme.bodyLarge?.copyWith(
+            style: theme.textTheme.bodyMedium?.copyWith(
               color: _error != null
                   ? colorScheme.error
                   : colorScheme.onSurfaceVariant,
@@ -605,15 +553,21 @@ class _WifiScanScreenState extends ConsumerState<WifiScanScreen>
         ],
       );
     }
+    Widget group(List<WifiScanResult> networks) => EscaleGroup(
+      children: [
+        for (final network in networks)
+          _WifiNetworkTile(
+            network: network,
+            onTap: () => _showConnectDialog(network),
+          ),
+      ],
+    );
     return ListView(
-      padding: const EdgeInsets.symmetric(vertical: LuciSpacing.sm),
+      padding: const EdgeInsets.only(bottom: 12),
       children: [
         // Header
         Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: LuciSpacing.md,
-            vertical: LuciSpacing.sm,
-          ),
+          padding: const EdgeInsets.fromLTRB(28, 8, 28, 8),
           child: Row(
             children: [
               Text(
@@ -632,33 +586,18 @@ class _WifiScanScreenState extends ConsumerState<WifiScanScreen>
         ),
 
         // Visible networks
-        ...visibleNetworks.map(
-          (network) => _WifiNetworkTile(
-            network: network,
-            onTap: () => _showConnectDialog(network),
-          ),
-        ),
+        if (visibleNetworks.isNotEmpty) group(visibleNetworks),
 
         // Hidden networks section
         if (hiddenNetworks.isNotEmpty) ...[
           Padding(
-            padding: const EdgeInsets.fromLTRB(
-              LuciSpacing.md,
-              LuciSpacing.md,
-              LuciSpacing.md,
-              LuciSpacing.sm,
-            ),
+            padding: const EdgeInsets.fromLTRB(28, 20, 28, 8),
             child: Text(
               context.l10n.hiddenNetworks,
               style: LuciTextStyles.sectionHeader(context),
             ),
           ),
-          ...hiddenNetworks.map(
-            (network) => _WifiNetworkTile(
-              network: network,
-              onTap: () => _showConnectDialog(network),
-            ),
-          ),
+          group(hiddenNetworks),
         ],
       ],
     );
@@ -713,107 +652,30 @@ class _WifiNetworkTile extends StatelessWidget {
         onTap: onTap,
       );
     }
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: LuciSpacing.md,
-        vertical: 4,
+    return ListTile(
+      onTap: onTap,
+      leading: _SignalIcon(
+        bars: network.signalBars,
+        color: signalColor,
+        hasLock: network.encryption.enabled,
       ),
-      child: Card(
-        elevation: 1,
-        margin: EdgeInsets.zero,
-        shape: RoundedRectangleBorder(
-          borderRadius: LuciCardStyles.standardRadius,
-          side: BorderSide(
-            color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.10),
-            width: 1,
-          ),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: LuciCardStyles.standardRadius,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: LuciSpacing.md,
-              vertical: 12,
-            ),
-            child: Row(
-              children: [
-                // Signal strength icon
-                _SignalIcon(
-                  bars: network.signalBars,
-                  color: signalColor,
-                  hasLock: network.encryption.enabled,
-                ),
-                const SizedBox(width: 14),
-
-                // Network info
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: LuciTextStyles.cardTitle(context).copyWith(
-                          fontStyle: network.ssid.isEmpty
-                              ? FontStyle.italic
-                              : FontStyle.normal,
-                        ),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        summary,
-                        style: LuciTextStyles.cardSubtitle(context),
-                      ),
-                    ],
-                  ),
-                ),
-
-                // Encryption badge
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: network.encryption.isOpen
-                        ? colorScheme.errorContainer.withValues(alpha: 0.3)
-                        : colorScheme.primaryContainer.withValues(alpha: 0.3),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    _encryptionLabel(context, network.encryption),
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: network.encryption.isOpen
-                          ? colorScheme.error
-                          : colorScheme.primary,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-
-                const SizedBox(width: 4),
-                Icon(
-                  Icons.chevron_right,
-                  color: colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
-                  size: 20,
-                ),
-              ],
-            ),
-          ),
-        ),
+      title: Text(title, overflow: TextOverflow.ellipsis),
+      subtitle: Text(summary),
+      trailing: LuciStatusIndicators.statusChip(
+        context,
+        _encryptionLabel(context, network.encryption),
+        !network.encryption.isOpen,
       ),
     );
   }
 
-  Color _getSignalColor(ColorScheme colorScheme) {
-    if (network.signal >= -50) return Colors.green;
-    if (network.signal >= -60) return Colors.lightGreen;
-    if (network.signal >= -70) return Colors.orange;
-    if (network.signal >= -80) return Colors.deepOrange;
-    return colorScheme.error;
-  }
+  /// A strong signal in the accent colour, a weak one in the error's; the
+  /// bars and the number beside it say the rest.
+  Color _getSignalColor(ColorScheme colorScheme) => switch (network.signal) {
+    >= -70 => colorScheme.primary,
+    >= -80 => colorScheme.tertiary,
+    _ => colorScheme.error,
+  };
 }
 
 // ──────────────────────────────────────────────────────────────────
@@ -840,16 +702,8 @@ class _SignalIcon extends StatelessWidget {
       child: Stack(
         alignment: Alignment.center,
         children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.12),
-              shape: BoxShape.circle,
-            ),
-          ),
           // Use built-in WiFi icons based on signal level
-          Icon(_getWifiIcon(), size: 22, color: color),
+          Icon(_getWifiIcon(), color: color),
           // Lock indicator
           if (hasLock)
             Positioned(
@@ -859,7 +713,7 @@ class _SignalIcon extends StatelessWidget {
                 width: 14,
                 height: 14,
                 decoration: BoxDecoration(
-                  color: colorScheme.surface,
+                  color: colorScheme.surfaceBright,
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
@@ -1041,8 +895,6 @@ class _ConnectBottomSheetState extends ConsumerState<_ConnectBottomSheet> {
       );
     }
 
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
     return Padding(
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom,
@@ -1051,7 +903,7 @@ class _ConnectBottomSheetState extends ConsumerState<_ConnectBottomSheet> {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(
             LuciSpacing.lg,
-            LuciSpacing.md,
+            0,
             LuciSpacing.lg,
             LuciSpacing.lg,
           ),
@@ -1059,58 +911,10 @@ class _ConnectBottomSheetState extends ConsumerState<_ConnectBottomSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Drag handle
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: colorScheme.onSurfaceVariant.withValues(alpha: 0.3),
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              const SizedBox(height: LuciSpacing.lg),
-
-              // Network header
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: colorScheme.primaryContainer.withValues(
-                        alpha: 0.3,
-                      ),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      Icons.wifi,
-                      color: colorScheme.primary,
-                      size: 28,
-                    ),
-                  ),
-                  const SizedBox(width: LuciSpacing.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          title,
-                          style: theme.textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          summary,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+              EscaleSheetHeader(
+                icon: Icons.wifi,
+                title: title,
+                summary: summary,
               ),
 
               const SizedBox(height: LuciSpacing.lg),
@@ -1131,12 +935,8 @@ class _ConnectBottomSheetState extends ConsumerState<_ConnectBottomSheet> {
                   sfSymbol: const SFSymbol('wifi'),
                   materialIcon: Icons.wifi,
                   size: AdaptiveButtonSize.large,
-                  labelStyle: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                  ),
                   padding: const EdgeInsets.symmetric(vertical: 16),
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: EscaleShapes.medium,
                   useSmoothRectangleBorder: false,
                 ),
               ),
@@ -1225,7 +1025,6 @@ class _ConnectBottomSheetState extends ConsumerState<_ConnectBottomSheet> {
   /// The network's details and what connecting to it needs.
   List<Widget> _form(BuildContext context) {
     final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
     final network = widget.network;
     return [
       // Network details
@@ -1249,61 +1048,35 @@ class _ConnectBottomSheetState extends ConsumerState<_ConnectBottomSheet> {
       ),
 
       const SizedBox(height: LuciSpacing.lg),
-      Divider(color: colorScheme.outlineVariant.withValues(alpha: 0.5)),
-      const SizedBox(height: LuciSpacing.md),
 
       // Radio selector
-      Text(
-        context.l10n.connectUsingRadio,
-        style: theme.textTheme.titleSmall?.copyWith(
-          fontWeight: FontWeight.w600,
-        ),
-      ),
+      Text(context.l10n.connectUsingRadio, style: theme.textTheme.titleSmall),
       const SizedBox(height: LuciSpacing.sm),
-      Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: colorScheme.outline.withValues(alpha: 0.3)),
-          color: colorScheme.surfaceContainerLow,
-        ),
-        child: DropdownButtonHideUnderline(
-          child: DropdownButton<String>(
-            value: _selectedRadio,
-            isExpanded: true,
-            icon: Icon(
-              Icons.arrow_drop_down,
-              color: colorScheme.onSurfaceVariant,
-            ),
-            items: widget.radioDevices.map((device) {
-              final radioName = device['radioName'] ?? '';
-              final band = device['band'] ?? '';
-              final label = band.isNotEmpty ? '$radioName ($band)' : radioName;
-              return DropdownMenuItem<String>(
-                value: device['radioName'],
-                child: Text(label, style: theme.textTheme.bodyMedium),
-              );
-            }).toList(),
-            onChanged: _isConnecting
-                ? null
-                : (value) {
-                    setState(() {
-                      _selectedRadio = value;
-                    });
-                  },
-          ),
-        ),
+      EscaleDropdown<String>(
+        value: _selectedRadio,
+        icon: Icons.router,
+        items: widget.radioDevices.map((device) {
+          final radioName = device['radioName'] ?? '';
+          final band = device['band'] ?? '';
+          final label = band.isNotEmpty ? '$radioName ($band)' : radioName;
+          return DropdownMenuItem<String>(
+            value: device['radioName'],
+            child: Text(label),
+          );
+        }).toList(),
+        onChanged: _isConnecting
+            ? null
+            : (value) {
+                setState(() {
+                  _selectedRadio = value;
+                });
+              },
       ),
 
       // Hidden network SSID field
       if (_isHidden) ...[
         const SizedBox(height: LuciSpacing.md),
-        Text(
-          context.l10n.networkNameSsid,
-          style: theme.textTheme.titleSmall?.copyWith(
-            fontWeight: FontWeight.w600,
-          ),
-        ),
+        Text(context.l10n.networkNameSsid, style: theme.textTheme.titleSmall),
         const SizedBox(height: LuciSpacing.sm),
         TextField(
           controller: _hiddenSsidController,
@@ -1311,13 +1084,6 @@ class _ConnectBottomSheetState extends ConsumerState<_ConnectBottomSheet> {
           decoration: InputDecoration(
             hintText: context.l10n.enterHiddenNetworkName,
             prefixIcon: const Icon(Icons.wifi_find),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(
-                color: colorScheme.outline.withValues(alpha: 0.3),
-              ),
-            ),
           ),
         ),
       ],
@@ -1325,12 +1091,7 @@ class _ConnectBottomSheetState extends ConsumerState<_ConnectBottomSheet> {
       // Password field (only for encrypted networks)
       if (network.encryption.requiresPassword) ...[
         const SizedBox(height: LuciSpacing.md),
-        Text(
-          context.l10n.passwordLabel,
-          style: theme.textTheme.titleSmall?.copyWith(
-            fontWeight: FontWeight.w600,
-          ),
-        ),
+        Text(context.l10n.passwordLabel, style: theme.textTheme.titleSmall),
         const SizedBox(height: LuciSpacing.sm),
         TextField(
           controller: _passwordController,
@@ -1349,19 +1110,6 @@ class _ConnectBottomSheetState extends ConsumerState<_ConnectBottomSheet> {
                 });
               },
             ),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(
-                color: colorScheme.outline.withValues(alpha: 0.3),
-              ),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: colorScheme.primary, width: 2),
-            ),
-            filled: true,
-            fillColor: colorScheme.surfaceContainerLow,
           ),
           onSubmitted: (_) => _connect(),
         ),
@@ -1370,54 +1118,12 @@ class _ConnectBottomSheetState extends ConsumerState<_ConnectBottomSheet> {
       // Error message
       if (_error != null) ...[
         const SizedBox(height: LuciSpacing.sm),
-        Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: colorScheme.errorContainer.withValues(alpha: 0.3),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Row(
-            children: [
-              Icon(Icons.error_outline, color: colorScheme.error, size: 18),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  _error!,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colorScheme.error,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
+        EscaleNote(_error!, error: true),
       ],
 
       const SizedBox(height: LuciSpacing.lg),
 
-      // Warning for station mode
-      Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: colorScheme.tertiaryContainer.withValues(alpha: 0.2),
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(Icons.info_outline, color: colorScheme.tertiary, size: 18),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                context.l10n.stationModeWarning,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: colorScheme.onSurface.withValues(alpha: 0.7),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
+      EscaleNote(context.l10n.stationModeWarning),
     ];
   }
 

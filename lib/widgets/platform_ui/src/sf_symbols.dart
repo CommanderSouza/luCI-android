@@ -1,5 +1,9 @@
+// Several of Material's icons are one and the same in Material Symbols, and the
+// iOS names of them agree.
+// ignore_for_file: equal_keys_in_map
+
 import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:luci_mobile/design/icons.dart';
 
 /// Native equivalents for common control icons. Unmapped artwork
 /// retains its Flutter rendering rather than substituting an unrelated symbol.

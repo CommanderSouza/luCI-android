@@ -274,8 +274,7 @@ class AdaptiveFormSheet extends StatelessWidget {
           children: [
             Text(
               title,
-              style: theme.textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.bold,
+              style: theme.textTheme.titleLarge?.copyWith(
                 // Large text reads too loose at default tracking.
                 letterSpacing: -0.4,
               ),

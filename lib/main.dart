@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:workmanager/workmanager.dart';
+import 'package:luci_mobile/design/escale_theme.dart';
 import 'package:luci_mobile/services/background_worker.dart';
 import 'package:luci_mobile/utils/logger.dart';
 
@@ -19,8 +20,10 @@ import 'package:luci_mobile/widgets/platform_ui/platform_ui.dart';
 export 'package:luci_mobile/state/app_state_provider.dart'
     show appStateProvider;
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // The kept theme, so that the first frame is already in Escale's colours.
+  await EscaleTheme.instance.load();
   // Mac detection and the screen's corner radius, for the platform UI layer.
   // Best-effort, and nothing waits on it: until it answers, the layer uses
   // its defaults.
@@ -28,7 +31,11 @@ void main() {
   // Registers the entry point WorkManager calls in its own isolate. Cheap
   // and idempotent; nothing is scheduled until the user opts in.
   unawaited(_initBackgroundMonitor());
-  runApp(ProviderScope(child: const LuCIApp()));
+  runApp(
+    ProviderScope(
+      child: EscaleThemeBuilder(builder: (context) => const LuCIApp()),
+    ),
+  );
 }
 
 Future<void> _initBackgroundMonitor() async {
@@ -50,28 +57,13 @@ Future<void> _initBackgroundMonitor() async {
 class LuCIApp extends ConsumerWidget {
   const LuCIApp({super.key});
 
-  static ThemeData _theme(Brightness brightness) => ThemeData(
-    colorScheme: ColorScheme.fromSeed(
-      seedColor: Colors.blue,
-      brightness: brightness,
-    ),
-    useMaterial3: true,
-    // Edge-to-edge display handled natively in MainActivity
-    appBarTheme: const AppBarTheme(
-      backgroundColor: Colors.transparent,
-      elevation: 0,
-      scrolledUnderElevation: 0,
-    ),
-  );
-
-  static final _lightTheme = _theme(Brightness.light);
-  static final _darkTheme = _theme(Brightness.dark);
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final themeMode = ref.watch(
       appStateProvider.select((state) => state.themeMode),
     );
+    final light = EscaleTheme.instance.theme(Brightness.light);
+    final dark = EscaleTheme.instance.theme(Brightness.dark);
     // CupertinoApp on iOS, MaterialApp elsewhere (see AdaptiveApp).
     return AdaptiveApp(
       onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
@@ -79,8 +71,8 @@ class LuCIApp extends ConsumerWidget {
       supportedLocales: AppLocalizations.supportedLocales,
       localeListResolutionCallback: (locales, supported) =>
           resolveLuciLocale(locales, supported) ?? supported.first,
-      materialLightTheme: _lightTheme,
-      materialDarkTheme: _darkTheme,
+      materialLightTheme: light,
+      materialDarkTheme: dark,
       themeMode: themeMode,
       material: (_, _) =>
           const MaterialAppData(debugShowCheckedModeBanner: false),
@@ -98,7 +90,7 @@ class LuCIApp extends ConsumerWidget {
           ThemeMode.system => MediaQuery.platformBrightnessOf(context),
         };
         return Theme(
-          data: brightness == Brightness.dark ? _darkTheme : _lightTheme,
+          data: brightness == Brightness.dark ? dark : light,
           child: child ?? const SizedBox.shrink(),
         );
       },

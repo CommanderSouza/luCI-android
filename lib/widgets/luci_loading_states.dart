@@ -105,45 +105,51 @@ class LuciCardSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(
-        borderRadius: LuciCardStyles.standardRadius,
-      ),
-      child: Padding(
-        padding: EdgeInsets.all(LuciSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (showTitle) ...[
-              LuciSkeleton(
-                width: MediaQuery.of(context).size.width * 0.6,
-                height: 20,
-              ),
-              SizedBox(height: LuciSpacing.sm),
-            ],
-            if (showSubtitle) ...[
-              LuciSkeleton(
-                width: MediaQuery.of(context).size.width * 0.4,
-                height: 16,
-              ),
-              SizedBox(height: LuciSpacing.md),
-            ],
-            if (showContent) ...[
-              ...List.generate(contentLines, (index) {
-                final isLast = index == contentLines - 1;
-                return Padding(
-                  padding: EdgeInsets.only(bottom: isLast ? 0 : LuciSpacing.sm),
-                  child: LuciSkeleton(
-                    width:
-                        MediaQuery.of(context).size.width *
-                        (isLast ? 0.3 : 0.8), // Make last line shorter
-                    height: 14,
+    // As high as its lines, also where a whole page is given to it.
+    return Align(
+      alignment: Alignment.topCenter,
+      child: SizedBox(
+        width: double.infinity,
+        child: Card(
+          child: Padding(
+            padding: EdgeInsets.all(LuciSpacing.md),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (showTitle) ...[
+                  LuciSkeleton(
+                    width: MediaQuery.of(context).size.width * 0.6,
+                    height: 20,
                   ),
-                );
-              }),
-            ],
-          ],
+                  SizedBox(height: LuciSpacing.sm),
+                ],
+                if (showSubtitle) ...[
+                  LuciSkeleton(
+                    width: MediaQuery.of(context).size.width * 0.4,
+                    height: 16,
+                  ),
+                  SizedBox(height: LuciSpacing.md),
+                ],
+                if (showContent) ...[
+                  ...List.generate(contentLines, (index) {
+                    final isLast = index == contentLines - 1;
+                    return Padding(
+                      padding: EdgeInsets.only(
+                        bottom: isLast ? 0 : LuciSpacing.sm,
+                      ),
+                      child: LuciSkeleton(
+                        width:
+                            MediaQuery.of(context).size.width *
+                            (isLast ? 0.3 : 0.8), // Make last line shorter
+                        height: 14,
+                      ),
+                    );
+                  }),
+                ],
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -215,10 +221,7 @@ class LuciChartSkeleton extends StatelessWidget {
             child: Container(
               decoration: BoxDecoration(
                 borderRadius: LuciCardStyles.standardRadius,
-                border: Border.all(
-                  color: Theme.of(context).colorScheme.outline
-                      .withValues(alpha: 0.2),
-                ),
+                color: Theme.of(context).colorScheme.surfaceContainer,
               ),
               child: Stack(
                 children: [

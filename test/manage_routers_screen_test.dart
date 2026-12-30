@@ -60,15 +60,21 @@ void main() {
       ),
     );
 
-    testWidgets('Android: the cards and the filled Add Router button', (
+    testWidgets('Android: the group and the filled Add Router button', (
       tester,
     ) async {
       PlatformUiCapabilities.debugPlatformOverride = TargetPlatform.android;
       await pumpList(tester);
 
-      expect(find.byType(Card), findsOneWidget);
+      expect(find.byType(EscaleGroup), findsOneWidget);
       expect(find.text('Active'), findsOneWidget);
-      expect(find.widgetWithText(ElevatedButton, 'Add Router'), findsOne);
+      expect(
+        find.ancestor(
+          of: find.text('Add Router'),
+          matching: find.bySubtype<FilledButton>(),
+        ),
+        findsOne,
+      );
       expect(find.byType(AdaptiveListRow), findsNothing);
     });
 

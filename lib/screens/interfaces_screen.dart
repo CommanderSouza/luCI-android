@@ -1,6 +1,10 @@
 import 'dart:math';
 
-import 'package:material_ui/material_ui.dart';
+import 'package:luci_mobile/design/escale_theme.dart';
+
+import 'package:luci_mobile/design/icons.dart';
+
+import 'package:material_ui/material_ui.dart' hide Icons;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:luci_mobile/l10n/failure_text.dart';
 import 'package:luci_mobile/utils/uci_values.dart';
@@ -523,10 +527,7 @@ class _InterfacesScreenState extends ConsumerState<InterfacesScreen> {
                       else
                         SliverToBoxAdapter(
                           child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 16.0,
-                              vertical: 8.0,
-                            ),
+                            padding: const EdgeInsets.fromLTRB(28, 12, 12, 4),
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
@@ -587,8 +588,8 @@ class _InterfacesScreenState extends ConsumerState<InterfacesScreen> {
     if (PlatformUiCapabilities.isIOS) {
       return SliverToBoxAdapter(child: _iosWiredGroup(interfaces));
     }
-    return SliverList(
-      delegate: SliverChildBuilderDelegate((context, index) {
+    return _group(
+      SliverChildBuilderDelegate((context, index) {
         final iface = interfaces[index];
         final isTargetInterface =
             _targetInterface != null &&
@@ -596,22 +597,26 @@ class _InterfacesScreenState extends ConsumerState<InterfacesScreen> {
 
         final keyStr = _interfaceKey(name: iface.name);
         final key = _interfaceKeys.putIfAbsent(keyStr, () => GlobalKey());
-        return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-          child: _UnifiedNetworkCard(
-            key: key,
-            name: iface.name.toUpperCase(),
-            subtitle: _buildMinimalInterfaceSubtitle(iface),
-            isUp: iface.isUp,
-            icon: _getInterfaceIcon(iface.protocol),
-            details: _buildWiredDetails(context, iface),
-            initiallyExpanded:
-                isTargetInterface || _expandedInterface == keyStr,
-          ),
+        return _UnifiedNetworkCard(
+          key: key,
+          name: iface.name.toUpperCase(),
+          subtitle: _buildMinimalInterfaceSubtitle(iface),
+          isUp: iface.isUp,
+          icon: _getInterfaceIcon(iface.protocol),
+          details: _buildWiredDetails(context, iface),
+          initiallyExpanded: isTargetInterface || _expandedInterface == keyStr,
+          first: index == 0,
+          last: index == interfaces.length - 1,
         );
       }, childCount: interfaces.length),
     );
   }
+
+  /// Rows of one group, built as the page scrolls.
+  Widget _group(SliverChildDelegate rows) => SliverPadding(
+    padding: const EdgeInsets.symmetric(horizontal: kEscaleMargin),
+    sliver: SliverList(delegate: rows),
+  );
 
   /// The router's interfaces, with their counters, from [appState]'s
   /// dashboard data.
@@ -723,8 +728,8 @@ class _InterfacesScreenState extends ConsumerState<InterfacesScreen> {
         child: _iosWirelessGroup(interfaces, resolvedTargetKey),
       );
     }
-    return SliverList(
-      delegate: SliverChildBuilderDelegate((context, index) {
+    return _group(
+      SliverChildBuilderDelegate((context, index) {
         final iface = interfaces[index];
         final deviceName = iface['deviceName'] ?? '';
         final ssid = iface['ssid'] ?? '';
@@ -739,17 +744,16 @@ class _InterfacesScreenState extends ConsumerState<InterfacesScreen> {
             resolvedTargetKey != null && keyStr == resolvedTargetKey;
 
         final shouldExpand = isTargetInterface || _expandedInterface == keyStr;
-        return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-          child: _UnifiedNetworkCard(
-            key: key,
-            name: displayName,
-            subtitle: iface['subtitle'],
-            isUp: iface['isEnabled'],
-            icon: Icons.wifi,
-            details: _buildWirelessDetails(context, iface),
-            initiallyExpanded: shouldExpand,
-          ),
+        return _UnifiedNetworkCard(
+          key: key,
+          name: displayName,
+          subtitle: iface['subtitle'],
+          isUp: iface['isEnabled'],
+          icon: Icons.wifi,
+          details: _buildWirelessDetails(context, iface),
+          initiallyExpanded: shouldExpand,
+          first: index == 0,
+          last: index == interfaces.length - 1,
         );
       }, childCount: interfaces.length),
     );
@@ -1259,7 +1263,6 @@ class _InterfacesScreenState extends ConsumerState<InterfacesScreen> {
         if (encDescription.isNotEmpty && encDescription != 'N/A')
           _buildDetailRow(context, context.l10n.encryption, encDescription),
 
-        const Divider(height: 1, indent: 16, endIndent: 16),
         const SizedBox(height: 8),
 
         // Management action buttons
@@ -1292,10 +1295,10 @@ class _InterfacesScreenState extends ConsumerState<InterfacesScreen> {
                         ),
                         materialIcon: Icons.edit_outlined,
                         style: AdaptiveButtonStyle.bordered,
-                        color: colorScheme.primary.withValues(alpha: 0.5),
+                        color: colorScheme.outlineVariant,
                         textColor: colorScheme.primary,
                         padding: const EdgeInsets.symmetric(vertical: 10),
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: EscaleShapes.small,
                         useSmoothRectangleBorder: false,
                       ),
                     ),
@@ -1307,10 +1310,10 @@ class _InterfacesScreenState extends ConsumerState<InterfacesScreen> {
                         sfSymbol: SFSymbol('trash', color: colorScheme.error),
                         materialIcon: Icons.delete_outline,
                         style: AdaptiveButtonStyle.bordered,
-                        color: colorScheme.error.withValues(alpha: 0.5),
+                        color: colorScheme.outlineVariant,
                         textColor: colorScheme.error,
                         padding: const EdgeInsets.symmetric(vertical: 10),
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: EscaleShapes.small,
                         useSmoothRectangleBorder: false,
                       ),
                     ),
@@ -1360,12 +1363,8 @@ class _InterfacesScreenState extends ConsumerState<InterfacesScreen> {
     showAdaptiveFormSheet<void>(
       context: context,
       material: const AdaptiveFormMaterialPresentation.bottomSheet(
-        // The sheet draws its own handle.
-        showDragHandle: false,
+        showDragHandle: true,
         useSafeArea: true,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-        ),
       ),
       builder: (ctx) => _WifiEditBottomSheet(iface: iface),
     );
@@ -1452,7 +1451,6 @@ class _InterfacesScreenState extends ConsumerState<InterfacesScreen> {
         // the dump carries none - are left out, not shown as zero traffic.
         if (interface.stats.containsKey('rx_bytes') ||
             interface.stats.containsKey('tx_bytes')) ...[
-          const Divider(height: 1, indent: 16, endIndent: 16),
           const SizedBox(height: 8),
           Padding(
             padding: const EdgeInsets.symmetric(
@@ -1547,7 +1545,7 @@ class _InterfacesScreenState extends ConsumerState<InterfacesScreen> {
     if (peers == null || peers.isEmpty) {
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-        child: const Divider(height: 24, thickness: 1, indent: 0, endIndent: 0),
+        child: const SizedBox.shrink(),
       );
     }
     return Padding(
@@ -1555,7 +1553,6 @@ class _InterfacesScreenState extends ConsumerState<InterfacesScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Divider(height: 1, thickness: 1, indent: 0, endIndent: 0),
           const SizedBox(height: 8),
           ...peers.values.map(
             (peer) =>
@@ -1587,15 +1584,12 @@ class _InterfacesScreenState extends ConsumerState<InterfacesScreen> {
           label,
           style: theme.textTheme.bodySmall?.copyWith(
             color: colorScheme.onSurfaceVariant,
-            fontSize: 12,
           ),
         ),
         const SizedBox(height: 2),
         Text(
           value,
           style: theme.textTheme.bodyMedium?.copyWith(
-            fontWeight: FontWeight.w500,
-            fontSize: 14,
             color: colorScheme.onSurface,
           ),
           textAlign: TextAlign.center,
@@ -1616,9 +1610,7 @@ class _InterfacesScreenState extends ConsumerState<InterfacesScreen> {
                 child: Text(
                   displayKey,
                   style: theme.textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w500,
                     color: colorScheme.onSurface,
-                    fontSize: 14,
                   ),
                   textAlign: TextAlign.center,
                   overflow: TextOverflow.ellipsis,
@@ -1633,8 +1625,6 @@ class _InterfacesScreenState extends ConsumerState<InterfacesScreen> {
                 peerName,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: colorScheme.onSurfaceVariant,
-                  fontSize: 12,
-                  fontWeight: FontWeight.normal,
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -1652,15 +1642,12 @@ class _InterfacesScreenState extends ConsumerState<InterfacesScreen> {
                       context.l10n.lastHandshake,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: colorScheme.onSurfaceVariant,
-                        fontSize: 12,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       summary.handshake,
                       style: theme.textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w500,
-                        fontSize: 14,
                         color: colorScheme.onSurface,
                       ),
                       textAlign: TextAlign.center,
@@ -1677,15 +1664,12 @@ class _InterfacesScreenState extends ConsumerState<InterfacesScreen> {
                       context.l10n.endpoint,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: colorScheme.onSurfaceVariant,
-                        fontSize: 12,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       endpoint,
                       style: theme.textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w500,
-                        fontSize: 14,
                         color: colorScheme.onSurface,
                       ),
                       textAlign: TextAlign.center,
@@ -1742,24 +1726,18 @@ class _InterfacesScreenState extends ConsumerState<InterfacesScreen> {
     final colorScheme = theme.colorScheme;
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: EscaleShapes.small,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              title,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: colorScheme.onSurface,
-              ),
-            ),
+            Text(title, style: LuciTextStyles.detailLabel(context)),
             Row(
               children: [
                 Text(
                   value,
                   style: theme.textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w500,
                     color: colorScheme.onSurface,
                   ),
                   textAlign: TextAlign.end,
@@ -1794,14 +1772,14 @@ class _InterfacesScreenState extends ConsumerState<InterfacesScreen> {
           context.l10n.received,
           formatBytes(stats['rx_bytes'] ?? 0, decimals: 2),
           Icons.arrow_downward,
-          Colors.green,
+          Theme.of(context).colorScheme.primary,
         ),
         _buildStatColumn(
           context,
           context.l10n.transmitted,
           formatBytes(stats['tx_bytes'] ?? 0, decimals: 2),
           Icons.arrow_upward,
-          Colors.blue,
+          Theme.of(context).colorScheme.tertiary,
         ),
       ],
     );
@@ -1837,9 +1815,7 @@ class _InterfacesScreenState extends ConsumerState<InterfacesScreen> {
         const SizedBox(height: 4),
         Text(
           value,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            fontWeight: FontWeight.bold,
-          ),
+          style: theme.textTheme.bodyMedium,
           textAlign: TextAlign.center,
         ),
       ],
@@ -1888,6 +1864,10 @@ class _UnifiedNetworkCard extends StatefulWidget {
   final Widget details;
   final bool initiallyExpanded;
 
+  /// Whether it starts or ends its group.
+  final bool first;
+  final bool last;
+
   const _UnifiedNetworkCard({
     required this.name,
     required this.subtitle,
@@ -1895,6 +1875,8 @@ class _UnifiedNetworkCard extends StatefulWidget {
     required this.icon,
     required this.details,
     this.initiallyExpanded = false,
+    this.first = false,
+    this.last = false,
     super.key,
   });
 
@@ -1955,76 +1937,33 @@ class _UnifiedNetworkCardState extends State<_UnifiedNetworkCard>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final card = Card(
-      elevation: _isExpanded ? 6 : 2,
-      margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(
-        borderRadius: LuciCardStyles.standardRadius,
-        side: BorderSide(
-          color: widget.initiallyExpanded && _isExpanded
-              ? colorScheme.primary.withValues(alpha: 0.3)
-              : colorScheme.surfaceContainerHighest.withValues(alpha: 0.10),
-          width: widget.initiallyExpanded && _isExpanded ? 2 : 1,
-        ),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: AnimatedScale(
-        scale: widget.initiallyExpanded && _isExpanded ? 1.02 : 1.0,
-        duration: LuciAnimations.standard,
-        curve: Curves.easeOutBack,
+    return Padding(
+      padding: EdgeInsets.only(bottom: widget.last ? 0 : kEscaleRowGap),
+      child: EscaleRow(
+        first: widget.first,
+        last: widget.last,
         child: Column(
           children: [
             InkWell(
               onTap: _toggleExpand,
-              borderRadius: LuciCardStyles.standardRadius,
               child: Padding(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: LuciSpacing.lg,
-                  vertical: 10.0,
+                  horizontal: 16,
+                  vertical: 10,
                 ),
                 child: Row(
                   children: [
-                    Stack(
-                      alignment: Alignment.topRight,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(8.0),
-                          decoration: BoxDecoration(
-                            color: colorScheme.primaryContainer.withValues(
-                              alpha: 0.13,
-                            ),
-                            shape: BoxShape.circle,
-                          ),
-                          child: AnimatedScale(
-                            scale: widget.initiallyExpanded && _isExpanded
-                                ? 1.1
-                                : 1.0,
-                            duration: const Duration(milliseconds: 500),
-                            curve: Curves.elasticOut,
-                            child: Icon(
-                              widget.icon,
-                              color: widget.isUp
-                                  ? colorScheme.primary
-                                  : colorScheme.onSurface,
-                              size: 22,
-                              semanticLabel: context.l10n.interfaceIcon,
-                            ),
-                          ),
-                        ),
-                        Positioned(
-                          right: 0,
-                          top: 0,
-                          child: Tooltip(
-                            message: widget.isUp
-                                ? context.l10n.interfaceIsUp
-                                : context.l10n.interfaceIsDown,
-                            child: LuciStatusIndicators.statusDot(
-                              context,
-                              widget.isUp,
-                            ),
-                          ),
-                        ),
-                      ],
+                    Tooltip(
+                      message: widget.isUp
+                          ? context.l10n.interfaceIsUp
+                          : context.l10n.interfaceIsDown,
+                      child: Icon(
+                        widget.icon,
+                        color: widget.isUp
+                            ? colorScheme.primary
+                            : colorScheme.outline,
+                        semanticLabel: context.l10n.interfaceIcon,
+                      ),
                     ),
                     const SizedBox(width: 16),
                     Expanded(
@@ -2038,16 +1977,6 @@ class _UnifiedNetworkCardState extends State<_UnifiedNetworkCard>
                               widget.name,
                             ),
                           ),
-                          const SizedBox(height: LuciSpacing.xs),
-                          Container(
-                            margin: const EdgeInsets.only(right: 32),
-                            child: Divider(
-                              color: colorScheme.surfaceContainerHighest
-                                  .withValues(alpha: 0.10),
-                              thickness: 1,
-                              height: 8,
-                            ),
-                          ),
                           Text(
                             widget.subtitle,
                             style: LuciTextStyles.cardSubtitle(context),
@@ -2059,18 +1988,17 @@ class _UnifiedNetworkCardState extends State<_UnifiedNetworkCard>
                     ),
                     if (!widget.isUp)
                       Padding(
-                        padding: const EdgeInsets.only(right: LuciSpacing.xs),
+                        padding: const EdgeInsets.only(left: 8),
                         child: LuciStatusIndicators.statusChip(
                           context,
                           context.l10n.off.toUpperCase(),
                           false,
                         ),
                       ),
-                    const SizedBox(width: LuciSpacing.sm),
+                    const SizedBox(width: 8),
                     Icon(
                       _isExpanded ? Icons.expand_less : Icons.expand_more,
                       color: colorScheme.onSurfaceVariant,
-                      size: 26,
                       semanticLabel: _isExpanded
                           ? context.l10n.collapseDetails
                           : context.l10n.expandDetails,
@@ -2079,46 +2007,11 @@ class _UnifiedNetworkCardState extends State<_UnifiedNetworkCard>
                 ),
               ),
             ),
-            if (_isExpanded)
-              Column(
-                children: [
-                  const Divider(height: 1, indent: 18, endIndent: 18),
-                  widget.details,
-                ],
-              ),
+            if (_isExpanded) widget.details,
           ],
         ),
       ),
     );
-
-    if (!widget.isUp) {
-      return ColorFiltered(
-        colorFilter: const ColorFilter.matrix([
-          0.2126,
-          0.7152,
-          0.0722,
-          0,
-          0,
-          0.2126,
-          0.7152,
-          0.0722,
-          0,
-          0,
-          0.2126,
-          0.7152,
-          0.0722,
-          0,
-          0,
-          0,
-          0,
-          0,
-          1,
-          0,
-        ]),
-        child: card,
-      );
-    }
-    return card;
   }
 }
 
@@ -2320,7 +2213,7 @@ class _WifiToggleRowState extends ConsumerState<_WifiToggleRow> {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       decoration: BoxDecoration(
         color: colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: EscaleShapes.medium,
       ),
       child: Row(
         children: [
@@ -2337,9 +2230,7 @@ class _WifiToggleRowState extends ConsumerState<_WifiToggleRow> {
               widget.isEnabled
                   ? context.l10n.interfaceEnabled
                   : context.l10n.interfaceDisabled,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                fontWeight: FontWeight.w500,
-              ),
+              style: theme.textTheme.bodyMedium,
             ),
           ),
           if (_isToggling)
@@ -2548,70 +2439,21 @@ class _WifiEditBottomSheetState extends ConsumerState<_WifiEditBottomSheet> {
       );
     }
 
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
     return Padding(
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom,
       ),
       child: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Drag handle
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: colorScheme.onSurfaceVariant.withValues(alpha: 0.3),
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 20),
-
-              // Header
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: colorScheme.primaryContainer.withValues(
-                        alpha: 0.3,
-                      ),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      Icons.edit,
-                      color: colorScheme.primary,
-                      size: 24,
-                    ),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          context.l10n.editWirelessInterface,
-                          style: theme.textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        Text(
-                          summary,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+              EscaleSheetHeader(
+                icon: Icons.edit,
+                title: context.l10n.editWirelessInterface,
+                summary: summary,
               ),
 
               const SizedBox(height: 24),
@@ -2632,12 +2474,8 @@ class _WifiEditBottomSheetState extends ConsumerState<_WifiEditBottomSheet> {
                   sfSymbol: const SFSymbol('square.and.arrow.down'),
                   materialIcon: Icons.save,
                   size: AdaptiveButtonSize.large,
-                  labelStyle: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                  ),
                   padding: const EdgeInsets.symmetric(vertical: 16),
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: EscaleShapes.medium,
                   useSmoothRectangleBorder: false,
                 ),
               ),
@@ -2712,8 +2550,6 @@ class _WifiEditBottomSheetState extends ConsumerState<_WifiEditBottomSheet> {
 
   /// The interface's settings, and what saving them will do.
   List<Widget> _form(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
     return [
       // SSID field
       _buildLabel(context, context.l10n.ssidNetworkName),
@@ -2733,39 +2569,22 @@ class _WifiEditBottomSheetState extends ConsumerState<_WifiEditBottomSheet> {
       // Encryption selector
       _buildLabel(context, context.l10n.encryption),
       const SizedBox(height: 6),
-      Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: colorScheme.outline.withValues(alpha: 0.3)),
-          color: colorScheme.surfaceContainerLow,
-        ),
-        child: DropdownButtonHideUnderline(
-          child: DropdownButton<String>(
-            value: _selectedEncryption,
-            isExpanded: true,
-            icon: Icon(
-              Icons.arrow_drop_down,
-              color: colorScheme.onSurfaceVariant,
-            ),
-            items: _encryptionOptions.map((opt) {
-              return DropdownMenuItem<String>(
-                value: opt,
-                child: Text(
-                  _encryptionLabel(opt),
-                  style: theme.textTheme.bodyMedium,
-                ),
-              );
-            }).toList(),
-            onChanged: _isSaving
-                ? null
-                : (value) {
-                    if (value != null) {
-                      setState(() => _selectedEncryption = value);
-                    }
-                  },
-          ),
-        ),
+      EscaleDropdown<String>(
+        value: _selectedEncryption,
+        icon: Icons.lock_outline,
+        items: _encryptionOptions.map((opt) {
+          return DropdownMenuItem<String>(
+            value: opt,
+            child: Text(_encryptionLabel(opt)),
+          );
+        }).toList(),
+        onChanged: _isSaving
+            ? null
+            : (value) {
+                if (value != null) {
+                  setState(() => _selectedEncryption = value);
+                }
+              },
       ),
 
       // Password field (only for encrypted networks)
@@ -2816,63 +2635,17 @@ class _WifiEditBottomSheetState extends ConsumerState<_WifiEditBottomSheet> {
       // Error
       if (_error != null) ...[
         const SizedBox(height: 12),
-        Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: colorScheme.errorContainer.withValues(alpha: 0.3),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Row(
-            children: [
-              Icon(Icons.error_outline, color: colorScheme.error, size: 18),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  _error!,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colorScheme.error,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
+        EscaleNote(_error!, error: true),
       ],
 
       const SizedBox(height: 20),
 
-      // Warning
-      Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: colorScheme.tertiaryContainer.withValues(alpha: 0.2),
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(Icons.info_outline, color: colorScheme.tertiary, size: 18),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                context.l10n.wifiChangesWarning,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: colorScheme.onSurface.withValues(alpha: 0.7),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
+      EscaleNote(context.l10n.wifiChangesWarning),
     ];
   }
 
   Widget _buildLabel(BuildContext context, String text) {
-    return Text(
-      text,
-      style: Theme.of(context).textTheme.titleSmall
-          ?.copyWith(fontWeight: FontWeight.w600),
-    );
+    return Text(text, style: Theme.of(context).textTheme.titleSmall);
   }
 
   InputDecoration _inputDecoration(
@@ -2881,24 +2654,10 @@ class _WifiEditBottomSheetState extends ConsumerState<_WifiEditBottomSheet> {
     required IconData prefixIcon,
     Widget? suffixIcon,
   }) {
-    final colorScheme = Theme.of(context).colorScheme;
     return InputDecoration(
       hintText: hintText,
       prefixIcon: Icon(prefixIcon),
       suffixIcon: suffixIcon,
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(
-          color: colorScheme.outline.withValues(alpha: 0.3),
-        ),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: colorScheme.primary, width: 2),
-      ),
-      filled: true,
-      fillColor: colorScheme.surfaceContainerLow,
     );
   }
 }
@@ -2959,15 +2718,7 @@ class _WifiDeleteDialogState extends ConsumerState<_WifiDeleteDialog> {
     final warningMessage = _removeWifiWarning(context, widget.mode);
 
     return AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      icon: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: colorScheme.errorContainer.withValues(alpha: 0.3),
-          shape: BoxShape.circle,
-        ),
-        child: Icon(Icons.delete_forever, color: colorScheme.error, size: 32),
-      ),
+      icon: Icon(Icons.delete_forever, color: colorScheme.error),
       title: Text(context.l10n.removeWirelessInterfaceQuestion),
       content: Column(
         mainAxisSize: MainAxisSize.min,
@@ -2977,27 +2728,7 @@ class _WifiDeleteDialogState extends ConsumerState<_WifiDeleteDialog> {
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: colorScheme.errorContainer.withValues(alpha: 0.2),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Row(
-              children: [
-                Icon(Icons.warning_amber, color: colorScheme.error, size: 18),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    warningMessage,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: colorScheme.error,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
+          EscaleNote(warningMessage, error: true, icon: Icons.warning_amber),
         ],
       ),
       actions: [
@@ -3015,10 +2746,7 @@ class _WifiDeleteDialogState extends ConsumerState<_WifiDeleteDialog> {
               ? const SizedBox(
                   width: 18,
                   height: 18,
-                  child: AdaptiveProgressIndicator(
-                    strokeWidth: 2,
-                    color: Colors.white,
-                  ),
+                  child: AdaptiveProgressIndicator(strokeWidth: 2),
                 )
               : Text(context.l10n.remove),
         ),

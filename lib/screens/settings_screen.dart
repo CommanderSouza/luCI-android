@@ -1,6 +1,8 @@
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
+import 'package:luci_mobile/design/icons.dart';
+
+import 'package:material_ui/material_ui.dart' hide Icons;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:luci_mobile/main.dart';
 import 'package:luci_mobile/screens/login_screen.dart';
@@ -123,10 +125,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     }
   }
 
-  /// Opens the app's repository in the browser, or says it could not.
-  static Future<void> _openRepository(BuildContext context) async {
+  /// Opens [address] in the browser, or says it could not.
+  static Future<void> _open(BuildContext context, String address) async {
     final success = await launchUrlString(
-      AppConfig.githubRepositoryUrl,
+      address,
       mode: LaunchMode.externalApplication,
     );
     if (!success && context.mounted) {
@@ -158,13 +160,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         context: context,
         builder: (BuildContext context) {
           return AlertDialog(
-            title: Row(
-              children: [
-                const Icon(Icons.router, size: 32),
-                const SizedBox(width: 12),
-                Text(context.l10n.appTitle),
-              ],
-            ),
+            icon: const Icon(Icons.router),
+            title: Text(context.l10n.appTitle),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -172,30 +169,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 Text(context.l10n.version(info.version)),
                 const SizedBox(height: 16),
                 Text(context.l10n.aboutDescription),
-                const SizedBox(height: 16),
                 Text(context.l10n.openSourceDescription),
                 const SizedBox(height: 16),
-                InkWell(
-                  onTap: () => _openRepository(context),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.link,
-                        size: 16,
-                        color: Theme.of(context).colorScheme.primary,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          context.l10n.githubRepository,
-                          style: TextStyle(
-                            color: Theme.of(context).colorScheme.primary,
-                            decoration: TextDecoration.underline,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                TextButton.icon(
+                  onPressed: () =>
+                      _open(context, AppConfig.githubRepositoryUrl),
+                  icon: const Icon(Icons.link),
+                  label: Text(context.l10n.githubRepository),
+                ),
+                TextButton.icon(
+                  onPressed: () =>
+                      _open(context, AppConfig.upstreamRepositoryUrl),
+                  icon: const Icon(Icons.link),
+                  label: Text(context.l10n.basedOnUpstream),
                 ),
               ],
             ),
@@ -366,8 +352,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   title: context.l10n.logout,
                   subtitle: context.l10n.logoutDescription,
                   titleColor: Theme.of(context).colorScheme.error,
-                  subtitleColor: Theme.of(context).colorScheme.error
-                      .withValues(alpha: 0.7),
                   destructive: true,
                   onTap: () => _showLogoutDialog(context),
                 ),
@@ -414,7 +398,10 @@ class _AboutPage extends StatelessWidget {
             children: [
               AdaptiveFormButtonRow(
                 label: l10n.githubRepository,
-                onPressed: () => _SettingsScreenState._openRepository(context),
+                onPressed: () => _SettingsScreenState._open(
+                  context,
+                  AppConfig.githubRepositoryUrl,
+                ),
               ),
             ],
           ),

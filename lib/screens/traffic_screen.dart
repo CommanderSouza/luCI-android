@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:luci_mobile/l10n/failure_text.dart';
+import 'package:luci_mobile/design/escale_theme.dart';
 import 'package:luci_mobile/design/luci_design_system.dart';
 import 'package:luci_mobile/l10n/luci_localizations.dart';
 import 'package:luci_mobile/models/router_capabilities.dart';
@@ -72,7 +73,7 @@ class _TrafficScreenState extends ConsumerState<TrafficScreen> {
         },
         child: periods.when(
           loading: () => const Padding(
-            padding: EdgeInsets.all(LuciSpacing.md),
+            padding: EdgeInsets.all(kEscaleMargin),
             child: LuciCardSkeleton(contentLines: 5),
           ),
           error: (error, _) => LuciMessageState(
@@ -138,14 +139,13 @@ class _Records extends ConsumerWidget {
       children: [
         if (periods.length > 1)
           Padding(
-            padding: const EdgeInsets.all(LuciSpacing.md),
+            padding: const EdgeInsets.all(kEscaleMargin),
             child: PlatformUiCapabilities.isIOS
                 ? _iosPeriodPicker(context)
                 : DropdownButtonFormField<String>(
                     initialValue: period,
                     decoration: InputDecoration(
                       labelText: l10n.trafficPeriod,
-                      border: const OutlineInputBorder(),
                       isDense: true,
                     ),
                     items: [
@@ -160,7 +160,7 @@ class _Records extends ConsumerWidget {
         Expanded(
           child: async.when(
             loading: () => const Padding(
-              padding: EdgeInsets.all(LuciSpacing.md),
+              padding: EdgeInsets.all(kEscaleMargin),
               child: LuciCardSkeleton(contentLines: 5),
             ),
             error: (error, _) => LuciMessageState(
@@ -224,10 +224,8 @@ class _RowList extends StatelessWidget {
         },
       );
     }
-    return ListView.separated(
-      physics: const AlwaysScrollableScrollPhysics(),
+    return EscaleListView(
       itemCount: rows.length,
-      separatorBuilder: (_, _) => const Divider(height: 1),
       itemBuilder: (context, i) {
         final row = rows[i];
         final scheme = Theme.of(context).colorScheme;
@@ -238,13 +236,11 @@ class _RowList extends StatelessWidget {
             children: [
               Text(usage(row), style: LuciTextStyles.cardSubtitle(context)),
               const SizedBox(height: LuciSpacing.xs),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(2),
-                child: LinearProgressIndicator(
-                  value: share(row),
-                  minHeight: 4,
-                  backgroundColor: scheme.surfaceContainerHighest,
-                ),
+              LinearProgressIndicator(
+                value: share(row),
+                minHeight: 4,
+                borderRadius: EscaleShapes.extraSmall,
+                backgroundColor: scheme.surfaceContainerHighest,
               ),
             ],
           ),

@@ -1,8 +1,8 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Icons;
+import 'package:luci_mobile/design/icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:luci_mobile/l10n/failure_text.dart';
-import 'package:luci_mobile/design/luci_design_system.dart';
 import 'package:luci_mobile/l10n/luci_localizations.dart';
 import 'package:luci_mobile/models/router_capabilities.dart';
 import 'package:luci_mobile/models/service_status.dart';
@@ -125,7 +125,7 @@ class _ServicesScreenState extends ConsumerState<ServicesScreen> {
         onRefresh: () async => ref.invalidate(servicesProvider),
         child: async.when(
           loading: () => const Padding(
-            padding: EdgeInsets.all(LuciSpacing.md),
+            padding: EdgeInsets.all(kEscaleMargin),
             child: LuciCardSkeleton(contentLines: 5),
           ),
           error: (error, _) => LuciMessageState(
@@ -145,10 +145,8 @@ class _ServicesScreenState extends ConsumerState<ServicesScreen> {
                   itemCount: services.length,
                   itemBuilder: (context, i) => row(services[i]),
                 )
-              : ListView.separated(
-                  physics: const AlwaysScrollableScrollPhysics(),
+              : EscaleListView(
                   itemCount: services.length,
-                  separatorBuilder: (_, _) => const Divider(height: 1),
                   itemBuilder: (context, i) => row(services[i]),
                 ),
         ),
@@ -211,6 +209,7 @@ class _ServiceRow extends StatelessWidget {
       title: Text(service.name),
       subtitle: Text(status),
       trailing: PopupMenuButton<String>(
+        icon: const Icon(Icons.more_vert),
         enabled: enabled,
         onSelected: onAction,
         itemBuilder: (context) => [

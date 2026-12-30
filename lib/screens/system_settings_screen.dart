@@ -1,4 +1,5 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Icons;
+import 'package:luci_mobile/design/icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:luci_mobile/l10n/failure_text.dart';
@@ -127,7 +128,7 @@ class _SystemSettingsScreenState extends ConsumerState<SystemSettingsScreen> {
       ),
       body: async.when(
         loading: () => const Padding(
-          padding: EdgeInsets.all(LuciSpacing.md),
+          padding: EdgeInsets.all(kEscaleMargin),
           child: LuciCardSkeleton(contentLines: 4),
         ),
         error: (error, _) => LuciMessageState(
@@ -289,7 +290,7 @@ class _Form extends StatelessWidget {
     }
 
     return ListView(
-      padding: const EdgeInsets.all(LuciSpacing.md),
+      padding: const EdgeInsets.all(kEscaleMargin),
       children: [
         if (gateHint != null) ...[
           LuciCardStyles.standardCardWrapper(
@@ -315,7 +316,6 @@ class _Form extends StatelessWidget {
                   helperText: l10n.hostnameHelp,
                   helperMaxLines: 2,
                   errorText: hostnameError,
-                  border: const OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: LuciSpacing.md),
@@ -323,10 +323,7 @@ class _Form extends StatelessWidget {
                 controller: description,
                 enabled: editable,
                 onChanged: (_) => onChanged(),
-                decoration: InputDecoration(
-                  labelText: l10n.routerDescription,
-                  border: const OutlineInputBorder(),
-                ),
+                decoration: InputDecoration(labelText: l10n.routerDescription),
               ),
               const SizedBox(height: LuciSpacing.md),
               TextField(
@@ -337,39 +334,32 @@ class _Form extends StatelessWidget {
                 decoration: InputDecoration(
                   labelText: l10n.routerNotes,
                   alignLabelWithHint: true,
-                  border: const OutlineInputBorder(),
                 ),
               ),
             ],
           ),
         ),
-        const SizedBox(height: LuciSpacing.md),
-        LuciCardStyles.standardCardWrapper(
-          context: context,
-          padding: EdgeInsets.zero,
-          child: ListTile(
-            leading: const Icon(Icons.schedule),
-            title: Text(l10n.timezone),
-            subtitle: Text(
-              zoneName ?? settings.zoneName.ifEmpty(l10n.timezoneUtc),
+        const SizedBox(height: kEscaleMargin),
+        EscaleGroup(
+          margin: EdgeInsets.zero,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.schedule),
+              title: Text(l10n.timezone),
+              subtitle: Text(
+                zoneName ?? settings.zoneName.ifEmpty(l10n.timezoneUtc),
+              ),
+              enabled: editable && settings.timezones.isNotEmpty,
+              onTap: _canPickZone ? () => _pickZone(context) : null,
             ),
-            trailing: const Icon(Icons.chevron_right),
-            enabled: editable && settings.timezones.isNotEmpty,
-            onTap: _canPickZone ? () => _pickZone(context) : null,
-          ),
-        ),
-        const SizedBox(height: LuciSpacing.md),
-        LuciCardStyles.standardCardWrapper(
-          context: context,
-          padding: EdgeInsets.zero,
-          child: ListTile(
-            leading: const Icon(Icons.key_outlined),
-            title: Text(l10n.routerPassword),
-            subtitle: Text(l10n.routerPasswordHelp),
-            trailing: const Icon(Icons.chevron_right),
-            enabled: onChangePassword != null,
-            onTap: onChangePassword,
-          ),
+            ListTile(
+              leading: const Icon(Icons.key_outlined),
+              title: Text(l10n.routerPassword),
+              subtitle: Text(l10n.routerPasswordHelp),
+              enabled: onChangePassword != null,
+              onTap: onChangePassword,
+            ),
+          ],
         ),
         const SizedBox(height: LuciSpacing.lg),
         AdaptiveButton(
@@ -397,12 +387,18 @@ class _TimezoneSheet extends StatefulWidget {
 }
 
 class _TimezoneSheetState extends State<_TimezoneSheet> {
-  String _query = '';
+  final _search = TextEditingController();
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final needle = _query.trim().toLowerCase();
+    final needle = _search.text.trim().toLowerCase();
     final matches = needle.isEmpty
         ? widget.zones
         : [
@@ -423,15 +419,12 @@ class _TimezoneSheetState extends State<_TimezoneSheet> {
               LuciSpacing.md,
               LuciSpacing.sm,
             ),
-            child: TextField(
+            child: EscaleSearchField(
               autofocus: true,
-              onChanged: (value) => setState(() => _query = value),
-              decoration: InputDecoration(
-                hintText: l10n.searchTimezone,
-                prefixIcon: const Icon(Icons.search),
-                border: const OutlineInputBorder(),
-                isDense: true,
-              ),
+              controller: _search,
+              hint: l10n.searchTimezone,
+              clearLabel: l10n.clearSearch,
+              onChanged: (_) => setState(() {}),
             ),
           ),
           Expanded(

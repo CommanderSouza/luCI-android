@@ -1,6 +1,10 @@
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
+import 'package:luci_mobile/design/luci_design_system.dart';
+
+import 'package:luci_mobile/design/icons.dart';
+
+import 'package:material_ui/material_ui.dart' hide Icons;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:luci_mobile/main.dart';
 import 'package:luci_mobile/state/app_state.dart';
@@ -49,7 +53,7 @@ class _ManageRoutersScreenState extends ConsumerState<ManageRoutersScreen> {
         showBack: true,
         backgroundColor: grouped?.withValues(alpha: 0.94),
       ),
-      backgroundColor: grouped ?? Theme.of(context).colorScheme.surface,
+      backgroundColor: grouped,
       body: Column(
         children: [
           const SizedBox(height: 16),
@@ -234,45 +238,15 @@ class _ManageRoutersScreenState extends ConsumerState<ManageRoutersScreen> {
       );
     }
     return ListView(
-      padding: const EdgeInsets.symmetric(vertical: 8.0),
+      padding: const EdgeInsets.all(kEscaleMargin),
       children: [
-        for (final card in cards)
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 16.0,
-              vertical: 8.0,
-            ),
-            child: card,
-          ),
-        const SizedBox(height: 24),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16.0),
-          child: SizedBox(
-            width: double.infinity,
-            child: ElevatedButton.icon(
-              icon: const Icon(Icons.add, size: 20),
-              label: Text(context.l10n.addRouter),
-              style: ElevatedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(
-                  vertical: 16,
-                  horizontal: 24,
-                ),
-                textStyle: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                backgroundColor: Theme.of(context).colorScheme.primary,
-                foregroundColor: Theme.of(context).colorScheme.onPrimary,
-                elevation: 2,
-              ),
-              onPressed: onAddRouter,
-            ),
-          ),
+        EscaleGroup(margin: EdgeInsets.zero, children: cards),
+        const SizedBox(height: kEscaleMargin),
+        AdaptiveButton(
+          label: context.l10n.addRouter,
+          materialIcon: Icons.add,
+          onPressed: onAddRouter,
         ),
-        const SizedBox(height: 24),
       ],
     );
   }
@@ -543,7 +517,6 @@ class _AddRouterFormState extends State<_AddRouterForm> {
                     controller: _address,
                     decoration: InputDecoration(
                       labelText: context.l10n.routerAddress,
-                      border: const OutlineInputBorder(),
                       prefixIcon: const Icon(Icons.router_outlined),
                       helperText: context.l10n.routerAddressExample,
                     ),
@@ -567,7 +540,6 @@ class _AddRouterFormState extends State<_AddRouterForm> {
                       controller: _alternate,
                       decoration: InputDecoration(
                         labelText: context.l10n.fallbackAddress,
-                        border: const OutlineInputBorder(),
                         prefixIcon: const Icon(Icons.swap_horiz),
                         helperText: context.l10n.fallbackCredentialsHelp,
                         helperMaxLines: 2,
@@ -579,7 +551,6 @@ class _AddRouterFormState extends State<_AddRouterForm> {
                     controller: _user,
                     decoration: InputDecoration(
                       labelText: context.l10n.username,
-                      border: const OutlineInputBorder(),
                       prefixIcon: const Icon(Icons.person_outline),
                       helperText: context.l10n.usernameDefaultHelp,
                     ),
@@ -591,7 +562,6 @@ class _AddRouterFormState extends State<_AddRouterForm> {
                     controller: _password,
                     decoration: InputDecoration(
                       labelText: context.l10n.password,
-                      border: const OutlineInputBorder(),
                       prefixIcon: const Icon(Icons.lock_outline),
                       helperText: context.l10n.routerPasswordHelp,
                       suffixIcon: IconButton(
@@ -611,36 +581,7 @@ class _AddRouterFormState extends State<_AddRouterForm> {
                   ),
                   if (_error != null) ...[
                     const SizedBox(height: 16),
-                    Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).colorScheme.errorContainer
-                            .withValues(alpha: 1),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.error_outline,
-                            color: Theme.of(context)
-                                .colorScheme
-                                .onErrorContainer,
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Text(
-                              _error!,
-                              style: Theme.of(context).textTheme.bodyMedium
-                                  ?.copyWith(
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .onErrorContainer,
-                                  ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                    EscaleNote(_error!, error: true),
                   ],
                 ],
               ),
@@ -731,98 +672,28 @@ class _UnifiedRouterCard extends StatelessWidget {
         ],
       );
     }
-    return Card(
-      elevation: isSelected ? 6 : 2,
-      margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18.0),
-        side: BorderSide(
-          color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.10),
-          width: 1,
-        ),
+    return ListTile(
+      onTap: onTap,
+      leading: Icon(
+        Icons.router,
+        color: isSelected ? colorScheme.primary : colorScheme.onSurfaceVariant,
+        semanticLabel: context.l10n.routerIcon,
       ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(18.0),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-          child: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(8.0),
-                decoration: BoxDecoration(
-                  color: colorScheme.primaryContainer.withValues(alpha: 0.13),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  Icons.router,
-                  color: isSelected
-                      ? colorScheme.primary
-                      : colorScheme.onSurface,
-                  size: 22,
-                  semanticLabel: context.l10n.routerIcon,
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      routerTitle,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: colorScheme.onSurface,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      subtitle,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w400,
-                        letterSpacing: 0.1,
-                      ),
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                ),
-              ),
-              if (isSelected && !isSwitching)
-                Padding(
-                  padding: const EdgeInsets.only(left: 8.0),
-                  child: Chip(
-                    label: Text(context.l10n.active),
-                    labelStyle: theme.textTheme.labelSmall?.copyWith(
-                      color: colorScheme.onPrimary,
-                    ),
-                    backgroundColor: colorScheme.primary,
-                    visualDensity: VisualDensity.compact,
-                    padding: EdgeInsets.zero,
-                  ),
-                ),
-              if (isSwitching)
-                Padding(
-                  padding: const EdgeInsets.only(left: 8.0),
-                  child: SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: AdaptiveProgressIndicator(
-                      strokeWidth: 2,
-                      color: colorScheme.primary,
-                    ),
-                  ),
-                ),
-              if (onRemoveFallback != null) _removeFallbackButton(context),
-              if (onDelete != null) _deleteButton(context),
-            ],
-          ),
-        ),
+      title: Text(routerTitle, maxLines: 1, overflow: TextOverflow.ellipsis),
+      subtitle: Text(subtitle, maxLines: 3, overflow: TextOverflow.ellipsis),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (isSelected && !isSwitching)
+            LuciStatusIndicators.statusChip(context, context.l10n.active, true),
+          if (isSwitching)
+            const SizedBox.square(
+              dimension: 24,
+              child: AdaptiveProgressIndicator(strokeWidth: 2.5),
+            ),
+          if (onRemoveFallback != null) _removeFallbackButton(context),
+          if (onDelete != null) _deleteButton(context),
+        ],
       ),
     );
   }

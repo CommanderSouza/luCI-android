@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:luci_mobile/services/haptics.dart';
 
+import 'escale_group.dart';
+
 class AdaptiveSegment<T extends Object> {
   const AdaptiveSegment({
     required this.value,
@@ -84,24 +86,16 @@ class AdaptiveValueSegmentedControl<T extends Object> extends StatelessWidget {
         },
       );
     }
-    return SegmentedButton<T>(
-      selected: _selection == null ? <T>{} : <T>{_selection!},
-      emptySelectionAllowed: _selection == null,
-      showSelectedIcon: false,
-      segments: [
-        for (final segment in segments)
-          ButtonSegment<T>(
-            value: segment.value,
-            label: _label(segment),
-            icon: segment.icon,
-            enabled: segment.enabled,
-          ),
-      ],
-      onSelectionChanged: onChanged == null
+    return EscaleButtonGroup<AdaptiveSegment<T>>(
+      values: segments,
+      selected: segments.where((s) => s.value == _selection).firstOrNull,
+      label: (segment) => segment.label,
+      icon: (segment) => segment.icon,
+      enabled: (segment) => segment.enabled,
+      semanticLabel: (segment) => segment.semanticLabel,
+      onSelected: onChanged == null
           ? null
-          : (next) {
-              if (next.isNotEmpty) _select(next.first);
-            },
+          : (segment) => _select(segment.value),
     );
   }
 }

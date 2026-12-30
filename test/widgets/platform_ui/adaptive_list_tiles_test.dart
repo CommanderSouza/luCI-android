@@ -1,10 +1,12 @@
 import 'dart:io' show Platform;
 
+import 'package:luci_mobile/design/icons.dart';
+
 import 'package:luci_mobile/widgets/platform_ui/platform_ui.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Icons;
 
 Widget _host(Widget child) => MaterialApp(
   home: Scaffold(body: ListView(children: [child])),
@@ -342,29 +344,27 @@ void main() {
     expect(selected, 1);
   });
 
-  testWidgets('Material segments keep the theme text style and take density '
-      'and padding', (tester) async {
+  testWidgets('Material segments are connected buttons that say which one '
+      'is selected', (tester) async {
     PlatformUiCapabilities.debugPlatformOverride = TargetPlatform.android;
     await tester.pumpWidget(
       _host(
         AdaptiveSegmentedControl(
           labels: const ['All', 'Selected'],
           selectedIndex: 0,
-          materialVisualDensity: VisualDensity.compact,
-          materialPadding: const EdgeInsets.symmetric(horizontal: 8),
           onValueChanged: (_) {},
         ),
       ),
     );
 
-    final style = tester
-        .widget<SegmentedButton<int>>(find.byType(SegmentedButton<int>))
-        .style!;
-    expect(style.textStyle, isNull);
-    expect(style.visualDensity, VisualDensity.compact);
+    expect(find.byType(EscaleButtonGroup<int>), findsOneWidget);
     expect(
-      style.padding!.resolve(const {}),
-      const EdgeInsets.symmetric(horizontal: 8),
+      tester.getSemantics(find.text('All')),
+      isSemantics(isButton: true, isSelected: true),
+    );
+    expect(
+      tester.getSemantics(find.text('Selected')),
+      isSemantics(isButton: true, isSelected: false),
     );
   });
 

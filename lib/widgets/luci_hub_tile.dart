@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:luci_mobile/design/luci_design_system.dart';
 import 'package:luci_mobile/widgets/platform_ui/platform_ui.dart';
 
-/// A grouped card of hub entries, divided like a settings list.
+/// Hub entries in one group, as Escale lists its settings.
 class LuciHubSection extends StatelessWidget {
   const LuciHubSection({super.key, required this.tiles});
 
@@ -20,19 +20,7 @@ class LuciHubSection extends StatelessWidget {
         child: AdaptiveFormSection(separatorIndent: 72, children: tiles),
       );
     }
-    return Card(
-      elevation: 2,
-      margin: const EdgeInsets.symmetric(
-        horizontal: LuciSpacing.md,
-        vertical: LuciSpacing.sm,
-      ),
-      shape: RoundedRectangleBorder(
-        borderRadius: LuciCardStyles.standardRadius,
-      ),
-      child: Column(
-        children: ListTile.divideTiles(context: context, tiles: tiles).toList(),
-      ),
-    );
+    return EscaleGroup(children: tiles);
   }
 }
 
@@ -95,16 +83,15 @@ class LuciHubTile extends StatelessWidget {
     if (showSpinner) {
       leadingIcon = _SpinningIcon(icon: icon, color: tint, label: title);
     }
-    final leading = Container(
-      decoration: BoxDecoration(
-        color: tint.withValues(alpha: 0.12),
-        shape: BoxShape.circle,
-      ),
-      padding: const EdgeInsets.all(10),
-      child: leadingIcon,
-    );
-
     if (PlatformUiCapabilities.isIOS) {
+      final leading = Container(
+        decoration: BoxDecoration(
+          color: tint.withValues(alpha: 0.12),
+          shape: BoxShape.circle,
+        ),
+        padding: const EdgeInsets.all(10),
+        child: leadingIcon,
+      );
       // A row of an iOS Settings list: a chevron where it opens a page.
       return Opacity(
         opacity: enabled ? 1.0 : 0.5,
@@ -121,41 +108,24 @@ class LuciHubTile extends StatelessWidget {
         ),
       );
     }
-    return Opacity(
-      opacity: enabled ? 1.0 : 0.5,
-      child: ListTile(
-        leading: leading,
-        title: Text(
-          title,
-          style: titleColor != null
-              ? LuciTextStyles.cardTitle(context).copyWith(color: titleColor)
-              : LuciTextStyles.cardTitle(context),
-          semanticsLabel: title,
-        ),
-        subtitle: Text(
-          subtitle,
-          style: subtitleColor != null
-              ? LuciTextStyles.cardSubtitle(context)
-                    .copyWith(color: subtitleColor)
-              : LuciTextStyles.cardSubtitle(context),
-          semanticsLabel: subtitle,
-          maxLines: subtitleMaxLines,
-          overflow: subtitleMaxLines == null ? null : TextOverflow.ellipsis,
-        ),
-        trailing: trailing,
-        enabled: enabled,
-        onTap: enabled ? onTap : null,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: LuciSpacing.lg,
-          vertical: 10,
-        ),
-        hoverColor: theme.colorScheme.primary.withValues(alpha: 0.04),
-        splashColor: theme.colorScheme.primary.withValues(alpha: 0.08),
-        minVerticalPadding: LuciSpacing.md,
-        minLeadingWidth: 0,
-        visualDensity: VisualDensity.standard,
+    return ListTile(
+      leading: Opacity(opacity: enabled ? 1 : 0.38, child: leadingIcon),
+      title: Text(
+        title,
+        style: titleColor == null ? null : TextStyle(color: titleColor),
+        semanticsLabel: title,
       ),
+      subtitle: Text(
+        subtitle,
+        style: subtitleColor == null ? null : TextStyle(color: subtitleColor),
+        semanticsLabel: subtitle,
+        maxLines: subtitleMaxLines,
+        overflow: subtitleMaxLines == null ? null : TextOverflow.ellipsis,
+      ),
+      trailing: trailing,
+      enabled: enabled,
+      onTap: enabled ? onTap : null,
+      minVerticalPadding: 16,
     );
   }
 }

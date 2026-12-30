@@ -1,10 +1,12 @@
 import 'dart:async';
 
+import 'package:luci_mobile/design/icons.dart';
+
 import 'package:luci_mobile/widgets/platform_ui/platform_ui.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoActivityIndicator;
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Icons;
 
 void main() {
   tearDown(PlatformUiCapabilities.resetDebugOverrides);

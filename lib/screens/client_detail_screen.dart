@@ -1,6 +1,8 @@
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
+import 'package:luci_mobile/design/icons.dart';
+
+import 'package:material_ui/material_ui.dart' hide Icons;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:luci_mobile/l10n/failure_text.dart';
@@ -124,7 +126,7 @@ class _ClientDetailScreenState extends ConsumerState<ClientDetailScreen> {
       body: AdaptiveRefreshIndicator(
         onRefresh: _refresh,
         child: ListView(
-          padding: const EdgeInsets.all(LuciSpacing.md),
+          padding: const EdgeInsets.all(kEscaleMargin),
           children: [
             _IdentityCard(
               client: client,
@@ -757,16 +759,17 @@ class _SectionCard extends StatelessWidget {
       );
     }
     return Padding(
-      padding: const EdgeInsets.only(bottom: LuciSpacing.md),
+      padding: const EdgeInsets.only(bottom: kEscaleMargin),
       child: LuciCardStyles.standardCardWrapper(
         context: context,
+        margin: EdgeInsets.zero,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                Icon(icon, size: 20),
-                const SizedBox(width: LuciSpacing.sm),
+                Icon(icon, color: Theme.of(context).colorScheme.primary),
+                const SizedBox(width: LuciSpacing.md),
                 Text(title, style: LuciTextStyles.cardTitle(context)),
               ],
             ),
@@ -849,16 +852,17 @@ class _GatedCard extends StatelessWidget {
       );
     }
     return Padding(
-      padding: const EdgeInsets.only(bottom: LuciSpacing.md),
+      padding: const EdgeInsets.only(bottom: kEscaleMargin),
       child: LuciCardStyles.standardCardWrapper(
         context: context,
+        margin: EdgeInsets.zero,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                Icon(icon, size: 20),
-                const SizedBox(width: LuciSpacing.sm),
+                Icon(icon, color: Theme.of(context).colorScheme.primary),
+                const SizedBox(width: LuciSpacing.md),
                 Text(title, style: LuciTextStyles.cardTitle(context)),
               ],
             ),

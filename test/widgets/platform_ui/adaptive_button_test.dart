@@ -1,9 +1,11 @@
 import 'dart:io' show Platform;
 
+import 'package:luci_mobile/design/icons.dart';
+
 import 'package:luci_mobile/widgets/platform_ui/platform_ui.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Icons;
 
 Widget _host(Widget child) => MaterialApp(
   home: Scaffold(body: Center(child: child)),

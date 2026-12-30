@@ -1,7 +1,8 @@
 import 'package:luci_mobile/widgets/platform_ui/platform_ui.dart';
+import 'package:luci_mobile/design/icons.dart';
 import 'package:flutter/semantics.dart' show SemanticsAction;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Icons;
 
 /// The Flutter-drawn iOS banner (private to the layer).
 final _banner = find.byWidgetPredicate(

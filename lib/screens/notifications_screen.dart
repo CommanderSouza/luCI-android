@@ -1,4 +1,5 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Icons;
+import 'package:luci_mobile/design/icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:luci_mobile/l10n/app_localizations.dart';
@@ -38,73 +39,53 @@ class NotificationsScreen extends ConsumerWidget {
         data: (settings) => PlatformUiCapabilities.isIOS
             ? _iosSettings(context, settings, notifier)
             : ListView(
-                padding: const EdgeInsets.all(LuciSpacing.md),
+                padding: const EdgeInsets.symmetric(vertical: kEscaleMargin),
                 children: [
-                  LuciCardStyles.standardCardWrapper(
-                    context: context,
-                    padding: EdgeInsets.zero,
-                    child: AdaptiveSwitchListTile(
-                      title: Text(l10n.notifyInBackground),
-                      subtitle: Text(l10n.notifyInBackgroundHelp),
-                      value: settings.enabled,
-                      onChanged: notifier.setEnabled,
-                    ),
+                  EscaleGroup(
+                    children: [
+                      AdaptiveSwitchListTile(
+                        title: Text(l10n.notifyInBackground),
+                        subtitle: Text(l10n.notifyInBackgroundHelp),
+                        value: settings.enabled,
+                        onChanged: notifier.setEnabled,
+                      ),
+                    ],
                   ),
                   if (settings.permissionDenied ||
                       settings.schedulingFailed ||
                       settings.needsRouter ||
                       settings.saveFailed) ...[
-                    const SizedBox(height: LuciSpacing.md),
-                    LuciCardStyles.standardCardWrapper(
-                      context: context,
-                      padding: const EdgeInsets.all(LuciSpacing.md),
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.notifications_off_outlined,
-                            color: Theme.of(context).colorScheme.error,
-                          ),
-                          const SizedBox(width: LuciSpacing.md),
-                          Expanded(
-                            child: Text(
-                              settings.permissionDenied
-                                  ? l10n.notifyPermissionDenied
-                                  : settings.needsRouter
-                                  ? l10n.notifyNeedsRouter
-                                  : settings.saveFailed
-                                  ? l10n.notifySaveFailed
-                                  : l10n.notifySchedulingFailed,
-                              style: LuciTextStyles.cardSubtitle(context),
-                            ),
-                          ),
-                        ],
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+                      child: EscaleNote(
+                        settings.permissionDenied
+                            ? l10n.notifyPermissionDenied
+                            : settings.needsRouter
+                            ? l10n.notifyNeedsRouter
+                            : settings.saveFailed
+                            ? l10n.notifySaveFailed
+                            : l10n.notifySchedulingFailed,
+                        error: true,
+                        icon: Icons.notifications_off_outlined,
                       ),
                     ),
                   ],
-                  const SizedBox(height: LuciSpacing.lg),
                   LuciSectionHeader(l10n.notifyAbout),
-                  LuciCardStyles.standardCardWrapper(
-                    context: context,
-                    padding: EdgeInsets.zero,
-                    child: Column(
-                      children: [
-                        for (final kind in notifiableKinds)
-                          AdaptiveSwitchListTile(
-                            dense: true,
-                            title: Text(_label(l10n, kind)),
-                            value: settings.kinds.contains(kind),
-                            onChanged: settings.enabled
-                                ? (on) => notifier.setKind(kind, on)
-                                : null,
-                          ),
-                      ],
-                    ),
+                  EscaleGroup(
+                    children: [
+                      for (final kind in notifiableKinds)
+                        AdaptiveSwitchListTile(
+                          title: Text(_label(l10n, kind)),
+                          value: settings.kinds.contains(kind),
+                          onChanged: settings.enabled
+                              ? (on) => notifier.setKind(kind, on)
+                              : null,
+                        ),
+                    ],
                   ),
                   const SizedBox(height: LuciSpacing.lg),
                   Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: LuciSpacing.sm,
-                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 28),
                     child: Text(
                       // Both limits are the platform's, not choices — saying so
                       // stops "it didn't tell me instantly" reading as a bug.
@@ -114,9 +95,7 @@ class NotificationsScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: LuciSpacing.md),
                   Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: LuciSpacing.sm,
-                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 28),
                     child: Text(
                       l10n.notifyAwayNote,
                       style: LuciTextStyles.cardSubtitle(context),

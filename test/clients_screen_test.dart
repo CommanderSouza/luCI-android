@@ -86,11 +86,13 @@ Future<void> _pumpClients(WidgetTester tester) async {
 void main() {
   tearDown(PlatformUiCapabilities.resetDebugOverrides);
 
-  testWidgets('Android: the cards, which expand in place', (tester) async {
+  testWidgets('Android: a group of rows, which expand in place', (
+    tester,
+  ) async {
     PlatformUiCapabilities.debugPlatformOverride = TargetPlatform.android;
     await _pumpClients(tester);
 
-    expect(find.byType(Card), findsNWidgets(2));
+    expect(find.byType(EscaleRow), findsNWidgets(2));
     expect(find.byType(AdaptiveGroupedListView), findsNothing);
     expect(find.text('Lease Time Remaining'), findsNothing);
 

@@ -1,4 +1,5 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Icons;
+import 'package:luci_mobile/design/icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:luci_mobile/l10n/app_localizations.dart';
@@ -79,7 +80,7 @@ mixin _FirewallActions<T extends ConsumerStatefulWidget> on ConsumerState<T> {
         .watch(firewallProvider)
         .when(
           loading: () => const Padding(
-            padding: EdgeInsets.all(LuciSpacing.md),
+            padding: EdgeInsets.all(kEscaleMargin),
             child: LuciCardSkeleton(contentLines: 4),
           ),
           error: (error, _) => LuciMessageState(
@@ -203,11 +204,6 @@ class _FirewallScreenState extends ConsumerState<FirewallScreen>
       length: 4,
       child: Scaffold(
         appBar: AppBar(
-          // Match LuciAppBar's chrome: a raw AppBar picks a different surface
-          // and leaves the status bar reading against the wrong colour.
-          backgroundColor: Theme.of(context).colorScheme.surface,
-          elevation: 2,
-          scrolledUnderElevation: 2,
           title: Text(l10n.firewall),
           bottom: TabBar(
             isScrollable: true,
@@ -401,10 +397,9 @@ class _ForwardsTab extends StatelessWidget {
               icon: Icons.swap_horiz,
               message: l10n.noPortForwards,
             )
-          : ListView.separated(
-              padding: const EdgeInsets.only(bottom: 88),
+          : EscaleListView(
+              padding: const EdgeInsets.fromLTRB(12, 12, 12, 88),
               itemCount: state.forwards.length,
-              separatorBuilder: (_, _) => const Divider(height: 1),
               itemBuilder: (context, i) {
                 final f = state.forwards[i];
                 final name = _forwardName(f);
@@ -505,9 +500,8 @@ class _RulesTab extends StatelessWidget {
         ),
       );
     }
-    return ListView.separated(
+    return EscaleListView(
       itemCount: rules.length,
-      separatorBuilder: (_, _) => const Divider(height: 1),
       itemBuilder: (context, i) {
         final r = rules[i];
         return ListTile(
@@ -564,13 +558,14 @@ class _ZonesTab extends StatelessWidget {
       );
     }
     return ListView(
-      padding: const EdgeInsets.all(LuciSpacing.md),
+      padding: const EdgeInsets.all(kEscaleMargin),
       children: [
         for (final z in zones)
           Padding(
-            padding: const EdgeInsets.only(bottom: LuciSpacing.md),
+            padding: const EdgeInsets.only(bottom: kEscaleMargin),
             child: LuciCardStyles.standardCardWrapper(
               context: context,
+              margin: EdgeInsets.zero,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -582,10 +577,7 @@ class _ZonesTab extends StatelessWidget {
                       ),
                       if (z.masq) ...[
                         const SizedBox(width: LuciSpacing.sm),
-                        Chip(
-                          label: const Text('NAT'),
-                          visualDensity: VisualDensity.compact,
-                        ),
+                        LuciStatusIndicators.statusChip(context, 'NAT', true),
                       ],
                     ],
                   ),
@@ -678,9 +670,8 @@ class _RoutesTab extends StatelessWidget {
         ),
       );
     }
-    return ListView.separated(
+    return EscaleListView(
       itemCount: routes.length,
-      separatorBuilder: (_, _) => const Divider(height: 1),
       itemBuilder: (context, i) {
         final r = routes[i];
         return ListTile(

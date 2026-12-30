@@ -1,4 +1,5 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Icons;
+import 'package:luci_mobile/design/icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:luci_mobile/l10n/failure_text.dart';
@@ -90,7 +91,7 @@ class _DiagnosticsScreenState extends ConsumerState<DiagnosticsScreen> {
         backgroundColor: grouped?.withValues(alpha: 0.94),
       ),
       body: ListView(
-        padding: const EdgeInsets.all(LuciSpacing.md),
+        padding: const EdgeInsets.all(kEscaleMargin),
         children: [
           AdaptiveSegmentedControl(
             labels: [l10n.toolPing, l10n.toolTraceroute, l10n.toolNslookup],
@@ -128,7 +129,6 @@ class _DiagnosticsScreenState extends ConsumerState<DiagnosticsScreen> {
               onSubmitted: (_) => _run(),
               decoration: InputDecoration(
                 labelText: l10n.hostOrAddress,
-                border: const OutlineInputBorder(),
                 suffixIcon: IconButton(
                   icon: const Icon(Icons.play_arrow),
                   tooltip: l10n.runDiagnostic,
@@ -158,13 +158,7 @@ class _DiagnosticsScreenState extends ConsumerState<DiagnosticsScreen> {
                       ),
                     ),
                   )
-                : Card(
-                    color: Theme.of(context).colorScheme.errorContainer,
-                    child: Padding(
-                      padding: const EdgeInsets.all(LuciSpacing.md),
-                      child: Text(apiErrorText(context, _error!)),
-                    ),
-                  ),
+                : EscaleNote(apiErrorText(context, _error!), error: true),
 
           if (_output != null) _OutputBlock(text: _output!),
         ],
@@ -197,11 +191,8 @@ class _OutputBlock extends StatelessWidget {
         ),
         SelectableText(
           text.isEmpty ? '—' : text,
-          style: const TextStyle(
-            fontFamily: 'monospace',
-            fontSize: 12,
-            height: 1.4,
-          ),
+          style: Theme.of(context).textTheme.bodySmall
+              ?.copyWith(fontFamily: 'monospace'),
         ),
       ],
     );
@@ -209,7 +200,6 @@ class _OutputBlock extends StatelessWidget {
     // raised card.
     if (PlatformUiCapabilities.isIOS) return _IosTile(child: content);
     return Card(
-      color: Theme.of(context).colorScheme.surfaceContainerHighest,
       child: Padding(
         padding: const EdgeInsets.all(LuciSpacing.md),
         child: content,

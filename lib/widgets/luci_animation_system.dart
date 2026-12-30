@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-
-import '../design/luci_design_system.dart';
+import 'package:luci_mobile/design/escale_theme.dart';
 
 /// Advanced animation system for sophisticated transitions and micro-interactions
 /// Part of Phase 3: Enhanced Animations & Micro-interactions
@@ -462,9 +461,7 @@ class _LuciInteractiveButtonState extends State<LuciInteractiveButton>
             child: Container(
               decoration: BoxDecoration(
                 color: _colorAnimation.value ?? widget.backgroundColor,
-                borderRadius:
-                    widget.borderRadius ??
-                    BorderRadius.circular(LuciSpacing.sm),
+                borderRadius: widget.borderRadius ?? EscaleShapes.small,
               ),
               child: widget.child,
             ),

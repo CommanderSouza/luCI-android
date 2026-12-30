@@ -1,4 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Icons;
+import 'package:luci_mobile/design/escale_theme.dart';
+import 'package:luci_mobile/design/icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:luci_mobile/l10n/failure_text.dart';
@@ -175,34 +177,19 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     return 'stable';
   }
 
+  /// A stable release in quiet colours, and anything else in ones that
+  /// stand out. The label says which it is.
   ({Color background, Color foreground}) _channelColors(String channel) {
-    switch (channel) {
-      case 'snapshot':
-        return (
-          background: Colors.orange.withValues(alpha: 0.15),
-          foreground: Colors.orange.shade800,
-        );
-      case 'beta':
-        return (
-          background: Colors.blue.withValues(alpha: 0.15),
-          foreground: Colors.blue.shade800,
-        );
-      case 'rc':
-        return (
-          background: Colors.purple.withValues(alpha: 0.15),
-          foreground: Colors.purple.shade800,
-        );
-      case 'testing':
-        return (
-          background: Colors.amber.withValues(alpha: 0.18),
-          foreground: Colors.amber.shade900,
-        );
-      default:
-        return (
-          background: Colors.green.withValues(alpha: 0.15),
-          foreground: Colors.green.shade800,
-        );
-    }
+    final scheme = Theme.of(context).colorScheme;
+    return channel == 'stable'
+        ? (
+            background: scheme.secondaryContainer,
+            foreground: scheme.onSecondaryContainer,
+          )
+        : (
+            background: scheme.tertiaryContainer,
+            foreground: scheme.onTertiaryContainer,
+          );
   }
 
   String _channelLabel(String channel) => switch (channel) {
@@ -225,14 +212,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
     final labelStyle = Theme.of(context).textTheme.bodySmall
         ?.copyWith(color: Theme.of(context).colorScheme.onSurface);
-    final valueStyle = Theme.of(context).textTheme.titleSmall
-        ?.copyWith(fontWeight: FontWeight.bold);
+    final valueStyle = Theme.of(context).textTheme.titleSmall;
 
     final details = SystemDetail.of(boardInfo);
 
     return AdaptiveCard(
-      elevation: 2,
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: EscaleShapes.medium,
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: SystemDetailsTap(
@@ -319,13 +304,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                     ),
                     decoration: BoxDecoration(
                       color: channelColors.background,
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: EscaleShapes.small,
                     ),
                     child: Text(
                       channelLabel,
                       style: TextStyle(
                         color: channelColors.foreground,
-                        fontWeight: FontWeight.bold,
                         fontSize: Theme.of(context)
                             .textTheme
                             .bodySmall
@@ -348,10 +332,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       children: [
         Text(
           title,
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.bold,
-            color: Theme.of(context).colorScheme.onSurface,
-          ),
+          style: Theme.of(context).textTheme.titleLarge
+              ?.copyWith(color: Theme.of(context).colorScheme.onSurface),
         ),
       ],
     );
@@ -401,8 +383,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         appState.isLoading && appState.dashboardData == null;
 
     final card = AdaptiveCard(
-      elevation: 2,
-      borderRadius: BorderRadius.circular(18),
       clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -418,7 +398,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Theme.of(context).colorScheme.onSurface
                         .withValues(alpha: 0.7),
-                    fontWeight: FontWeight.w500,
                   ),
                 ),
               ),
@@ -433,13 +412,13 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               children: [
                 _buildSpeedIndicator(
                   Icons.arrow_downward,
-                  Colors.green,
+                  Theme.of(context).colorScheme.primary,
                   '',
                   isSwitchingRouter ? 0.0 : currentRxRate,
                 ),
                 _buildSpeedIndicator(
                   Icons.arrow_upward,
-                  Colors.blue,
+                  Theme.of(context).colorScheme.tertiary,
                   '',
                   isSwitchingRouter ? 0.0 : currentTxRate,
                 ),
@@ -487,7 +466,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                               getTooltipColor: (LineBarSpot spot) =>
                                   Theme.of(context).colorScheme.surface
                                       .withValues(alpha: 0.9),
-                              tooltipBorderRadius: BorderRadius.circular(8),
+                              tooltipBorderRadius: EscaleShapes.small,
                               tooltipPadding: const EdgeInsets.symmetric(
                                 horizontal: 12,
                                 vertical: 8,
@@ -503,10 +482,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
                                       return LineTooltipItem(
                                         _formatSpeed(flSpot.y),
-                                        TextStyle(
-                                          color: color,
-                                          fontWeight: FontWeight.w900,
-                                        ),
+                                        TextStyle(color: color),
                                         textAlign: TextAlign.left,
                                       );
                                     }).toList();
@@ -515,12 +491,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                           ),
                           lineBarsData: [
                             _buildLineChartBarData(rxHistory, [
-                              Colors.green.shade700,
-                              Colors.green.shade400,
+                              Theme.of(context).colorScheme.primary,
+                              Theme.of(context).colorScheme.primary,
                             ]),
                             _buildLineChartBarData(txHistory, [
-                              Colors.blue.shade700,
-                              Colors.blue.shade400,
+                              Theme.of(context).colorScheme.tertiary,
+                              Theme.of(context).colorScheme.tertiary,
                             ]),
                           ],
                         ),
@@ -592,8 +568,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       child: Text(
         _formatSpeed(displaySpeed),
         key: ValueKey(displaySpeed),
-        style: Theme.of(context).textTheme.titleMedium
-            ?.copyWith(fontWeight: FontWeight.bold),
+        style: Theme.of(context).textTheme.titleMedium,
       ),
     );
 
@@ -715,8 +690,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   }) {
     final labelStyle = Theme.of(context).textTheme.bodySmall
         ?.copyWith(color: Theme.of(context).colorScheme.onSurface);
-    final valueStyle = Theme.of(context).textTheme.titleSmall
-        ?.copyWith(fontWeight: FontWeight.bold);
+    final valueStyle = Theme.of(context).textTheme.titleSmall;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -821,8 +795,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     }
 
     return AdaptiveCard(
-      elevation: 2,
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: EscaleShapes.medium,
       margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 12.0, horizontal: 8.0),
@@ -859,9 +832,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             const SizedBox(width: 8),
             Text(
               ssid,
-              style: textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
+              style: textTheme.titleSmall,
               overflow: TextOverflow.ellipsis,
             ),
           ],
@@ -901,7 +872,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                   Icon(
                     Icons.settings_input_antenna,
                     size: 16,
-                    color: Colors.grey.shade600,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                   const SizedBox(width: 4),
                   Flexible(
@@ -972,12 +943,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
             networkCardWidgets.add(
               AdaptiveCard(
-                margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
-                elevation: 2,
-                borderRadius: BorderRadius.circular(18),
+                margin: EdgeInsets.zero,
                 clipBehavior: Clip.antiAlias,
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: EscaleShapes.medium,
                   onLongPress: () {
                     // Navigate to interfaces tab with the specific interface name
                     final appState = ref.read(appStateProvider);
@@ -1038,12 +1007,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
           networkCardWidgets.add(
             AdaptiveCard(
-              margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
-              elevation: 2,
-              borderRadius: BorderRadius.circular(18),
+              margin: EdgeInsets.zero,
               clipBehavior: Clip.antiAlias,
               child: InkWell(
-                borderRadius: BorderRadius.circular(18),
+                borderRadius: EscaleShapes.medium,
                 onLongPress: () {
                   // Navigate to interfaces tab with the specific interface name
                   final appState = ref.read(appStateProvider);
@@ -1082,7 +1049,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         rowChildren.add(Expanded(child: networkCardWidgets[i]));
       }
       if (i < networkCardWidgets.length - 1) {
-        rowChildren.add(SizedBox(width: isScrollable ? 4 : 8));
+        rowChildren.add(const SizedBox(width: 8));
       }
     }
 
@@ -1090,7 +1057,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       return Stack(
         children: [
           SizedBox(
-            height: 90,
+            height: 84,
             child: ListView(
               controller: _wirelessScrollController,
               scrollDirection: Axis.horizontal,
@@ -1110,9 +1077,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                       begin: Alignment.centerLeft,
                       end: Alignment.centerRight,
                       colors: [
-                        Theme.of(context).colorScheme.surface
+                        Theme.of(context).colorScheme.surfaceContainer
                             .withValues(alpha: 0),
-                        Theme.of(context).colorScheme.surface,
+                        Theme.of(context).colorScheme.surfaceContainer,
                       ],
                     ),
                   ),
@@ -1139,9 +1106,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                       begin: Alignment.centerRight,
                       end: Alignment.centerLeft,
                       colors: [
-                        Theme.of(context).colorScheme.surface
+                        Theme.of(context).colorScheme.surfaceContainer
                             .withValues(alpha: 0),
-                        Theme.of(context).colorScheme.surface,
+                        Theme.of(context).colorScheme.surfaceContainer,
                       ],
                     ),
                   ),
@@ -1253,12 +1220,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
       interfaceCardWidgets.add(
         AdaptiveCard(
-          margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
-          elevation: 2,
-          borderRadius: BorderRadius.circular(18),
+          margin: EdgeInsets.zero,
           clipBehavior: Clip.antiAlias,
           child: InkWell(
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: EscaleShapes.medium,
             onLongPress: () {
               // Navigate to interfaces tab with the specific interface name
               final appState = ref.read(appStateProvider);
@@ -1281,8 +1246,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                   const SizedBox(height: 2),
                   Text(
                     name.toUpperCase(),
-                    style: Theme.of(context).textTheme.titleSmall
-                        ?.copyWith(fontWeight: FontWeight.bold),
+                    style: Theme.of(context).textTheme.titleSmall,
                     overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 2),
@@ -1293,9 +1257,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                     ),
                     decoration: BoxDecoration(
                       color: isUp
-                          ? Colors.green.withValues(alpha: 0.15)
-                          : Colors.red.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(16),
+                          ? Theme.of(context).colorScheme.secondaryContainer
+                          : Theme.of(context).colorScheme.errorContainer,
+                      borderRadius: EscaleShapes.small,
                     ),
                     child: SizedBox(
                       width: 63,
@@ -1308,17 +1272,24 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                               isUp ? Icons.check_circle : Icons.cancel,
                               size: 11,
                               color: isUp
-                                  ? Colors.green.shade800
-                                  : Colors.red.shade800,
+                                  ? Theme.of(context)
+                                        .colorScheme
+                                        .onSecondaryContainer
+                                  : Theme.of(context)
+                                        .colorScheme
+                                        .onErrorContainer,
                             ),
                             const SizedBox(width: 1),
                             Text(
                               isUp ? context.l10n.up : context.l10n.down,
                               style: TextStyle(
-                                fontWeight: FontWeight.bold,
                                 color: isUp
-                                    ? Colors.green.shade900
-                                    : Colors.red.shade900,
+                                    ? Theme.of(context)
+                                          .colorScheme
+                                          .onSecondaryContainer
+                                    : Theme.of(context)
+                                          .colorScheme
+                                          .onErrorContainer,
                                 fontSize: 10,
                               ),
                             ),
@@ -1340,7 +1311,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     for (int i = 0; i < interfaceCardWidgets.length; i++) {
       rowChildren.add(Expanded(child: interfaceCardWidgets[i]));
       if (i < interfaceCardWidgets.length - 1) {
-        rowChildren.add(const SizedBox(width: 6));
+        rowChildren.add(const SizedBox(width: 8));
       }
     }
 
@@ -1348,7 +1319,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       return LayoutBuilder(
         builder: (context, constraints) {
           // 4 cards visible, 3 gaps between them
-          final totalSpacing = 6.0 * 3;
+          final totalSpacing = 8.0 * 3;
           final width = constraints.maxWidth;
           final calculatedCardWidth = (width - totalSpacing) / 4;
           final localRowChildren = <Widget>[];
@@ -1360,13 +1331,13 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               ),
             );
             if (i < interfaceCardWidgets.length - 1) {
-              localRowChildren.add(const SizedBox(width: 6));
+              localRowChildren.add(const SizedBox(width: 8));
             }
           }
           return Stack(
             children: [
               SizedBox(
-                height: 90,
+                height: 84,
                 child: ListView(
                   controller: _wanScrollController,
                   scrollDirection: Axis.horizontal,
@@ -1386,9 +1357,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                           begin: Alignment.centerLeft,
                           end: Alignment.centerRight,
                           colors: [
-                            Theme.of(context).colorScheme.surface
+                            Theme.of(context).colorScheme.surfaceContainer
                                 .withValues(alpha: 0),
-                            Theme.of(context).colorScheme.surface,
+                            Theme.of(context).colorScheme.surfaceContainer,
                           ],
                         ),
                       ),
@@ -1415,9 +1386,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                           begin: Alignment.centerRight,
                           end: Alignment.centerLeft,
                           colors: [
-                            Theme.of(context).colorScheme.surface
+                            Theme.of(context).colorScheme.surfaceContainer
                                 .withValues(alpha: 0),
-                            Theme.of(context).colorScheme.surface,
+                            Theme.of(context).colorScheme.surfaceContainer,
                           ],
                         ),
                       ),
@@ -1523,157 +1494,113 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             ? Center(
                 child: Container(
                   decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surfaceContainerLowest,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(
-                      color: Theme.of(context).colorScheme.outlineVariant,
-                      width: 1.1,
-                    ),
+                    color: Theme.of(context).colorScheme.surfaceContainerHigh,
+                    borderRadius: EscaleShapes.small,
                   ),
                   constraints: const BoxConstraints(minHeight: 36),
                   child: Material(
                     color: Colors.transparent,
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: EscaleShapes.small,
                     child: InkWell(
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: EscaleShapes.small,
                       onTap: () async {
                         final selectedId = await showModalBottomSheet<String>(
                           context: context,
                           isScrollControlled: false,
-                          backgroundColor: Theme.of(context)
-                              .colorScheme
-                              .surface,
-                          shape: const RoundedRectangleBorder(
-                            borderRadius: BorderRadius.vertical(
-                              top: Radius.circular(18),
-                            ),
-                          ),
+                          showDragHandle: true,
                           builder: (context) {
                             return SafeArea(
                               child: Padding(
                                 padding: const EdgeInsets.only(
-                                  top: 12,
-                                  left: 8,
-                                  right: 8,
-                                  bottom: 8,
+                                  bottom: kEscaleMargin,
                                 ),
                                 child: Column(
                                   mainAxisSize: MainAxisSize.min,
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Center(
-                                      child: Container(
-                                        width: 40,
-                                        height: 4,
-                                        margin: const EdgeInsets.only(
-                                          bottom: 12,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: Theme.of(context)
-                                              .colorScheme
-                                              .outlineVariant,
-                                          borderRadius: BorderRadius.circular(
-                                            2,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
                                     Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 12.0,
-                                        vertical: 4,
+                                      padding: const EdgeInsets.fromLTRB(
+                                        28,
+                                        0,
+                                        28,
+                                        16,
                                       ),
-                                      child: Center(
-                                        child: Text(
-                                          context.l10n.selectRouter,
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .titleMedium
-                                              ?.copyWith(
-                                                fontWeight: FontWeight.bold,
-                                              ),
-                                          textAlign: TextAlign.center,
-                                        ),
+                                      child: Text(
+                                        context.l10n.selectRouter,
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .titleLarge,
                                       ),
                                     ),
-                                    const Divider(height: 16),
-                                    ...routers.map((r) {
-                                      final isSelected = r.id == selected?.id;
-                                      final (
-                                        :routerTitle,
-                                        :isStale,
-                                      ) = _routerTitle(
-                                        r,
-                                        isSelected: isSelected,
-                                        boardInfo: boardInfo,
-                                      );
-                                      return ListTile(
-                                        leading: Icon(
-                                          Icons.router,
-                                          color: isSelected
-                                              ? Theme.of(context)
-                                                    .colorScheme
-                                                    .primary
-                                              : Theme.of(context)
-                                                    .colorScheme
-                                                    .onSurfaceVariant,
-                                        ),
-                                        title: Tooltip(
-                                          message: isStale
-                                              ? context
-                                                    .l10n
-                                                    .lastKnownHostnameWarning
-                                              : '',
-                                          child: Text(
-                                            routerTitle,
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .titleMedium
-                                                ?.copyWith(
-                                                  fontWeight: FontWeight.bold,
-                                                  color: isStale
-                                                      ? Theme.of(context)
-                                                            .colorScheme
-                                                            .onSurfaceVariant
-                                                            .withValues(
-                                                              alpha: 0.7,
-                                                            )
-                                                      : Theme.of(context)
-                                                            .colorScheme
-                                                            .onSurface,
-                                                ),
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
-                                        ),
-                                        subtitle: Text(
-                                          r.ipAddress,
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .bodySmall,
-                                        ),
-                                        trailing: isSelected
-                                            ? Icon(
-                                                Icons.check_circle,
-                                                color: Theme.of(context)
-                                                    .colorScheme
-                                                    .primary,
-                                              )
-                                            : null,
-                                        selected: isSelected,
-                                        selectedTileColor: Theme.of(context)
-                                            .colorScheme
-                                            .primary
-                                            .withValues(alpha: 0.07),
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            12,
-                                          ),
-                                        ),
-                                        onTap: () =>
-                                            Navigator.of(context).pop(r.id),
-                                      );
-                                    }),
-                                    const SizedBox(height: 8),
+                                    EscaleGroup(
+                                      children: [
+                                        ...routers.map((r) {
+                                          final isSelected =
+                                              r.id == selected?.id;
+                                          final (
+                                            :routerTitle,
+                                            :isStale,
+                                          ) = _routerTitle(
+                                            r,
+                                            isSelected: isSelected,
+                                            boardInfo: boardInfo,
+                                          );
+                                          return ListTile(
+                                            leading: Icon(
+                                              Icons.router,
+                                              color: isSelected
+                                                  ? Theme.of(context)
+                                                        .colorScheme
+                                                        .primary
+                                                  : Theme.of(context)
+                                                        .colorScheme
+                                                        .onSurfaceVariant,
+                                            ),
+                                            title: Tooltip(
+                                              message: isStale
+                                                  ? context
+                                                        .l10n
+                                                        .lastKnownHostnameWarning
+                                                  : '',
+                                              child: Text(
+                                                routerTitle,
+                                                style: Theme.of(context)
+                                                    .textTheme
+                                                    .titleMedium
+                                                    ?.copyWith(
+                                                      color: isStale
+                                                          ? Theme.of(context)
+                                                                .colorScheme
+                                                                .onSurfaceVariant
+                                                                .withValues(
+                                                                  alpha: 0.7,
+                                                                )
+                                                          : Theme.of(context)
+                                                                .colorScheme
+                                                                .onSurface,
+                                                    ),
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                            ),
+                                            subtitle: Text(r.ipAddress),
+                                            trailing: isSelected
+                                                ? Icon(
+                                                    Icons.check_circle,
+                                                    color: Theme.of(context)
+                                                        .colorScheme
+                                                        .primary,
+                                                  )
+                                                : null,
+                                            selected: isSelected,
+                                            selectedTileColor: Theme.of(context)
+                                                .colorScheme
+                                                .secondaryContainer,
+                                            onTap: () =>
+                                                Navigator.of(context).pop(r.id),
+                                          );
+                                        }),
+                                      ],
+                                    ),
                                   ],
                                 ),
                               ),
@@ -1708,7 +1635,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                                       .titleTextStyle ??
                                   Theme.of(context).textTheme.titleLarge
                                       ?.copyWith(
-                                        fontWeight: FontWeight.bold,
                                         color: Theme.of(context)
                                             .appBarTheme
                                             .titleTextStyle
@@ -1794,7 +1720,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             ];
 
             return Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0),
+              padding: const EdgeInsets.symmetric(horizontal: kEscaleMargin),
               child: SingleChildScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 child: LuciStaggeredAnimation(
@@ -1814,23 +1740,23 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                   // Clear of the iOS 26 tab bar that floats over the page.
                   child: Padding(
                     padding: EdgeInsets.fromLTRB(
-                      16,
+                      kEscaleMargin,
                       0,
-                      16,
+                      kEscaleMargin,
                       TabBarInset.of(context),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const SizedBox(height: 4),
+                        const SizedBox(height: 8),
                         _buildDeviceInfoCard(appState),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: 8),
                         Expanded(child: _buildRealtimeThroughputCard(appState)),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: 8),
                         _buildSystemVitalsCard(appState),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: 8),
                         _buildWirelessNetworksCard(appState),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: 8),
                         _buildInterfaceStatusCards(appState),
                         const SizedBox(height: 4),
                       ],

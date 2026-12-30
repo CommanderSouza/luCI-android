@@ -1,9 +1,10 @@
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
+import 'package:luci_mobile/design/icons.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:luci_mobile/widgets/luci_app_bar.dart';
 import 'package:luci_mobile/widgets/luci_hub_tile.dart';
 import 'package:luci_mobile/widgets/platform_ui/platform_ui.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Icons;
 
 /// A hub: a section header and a group of a page, a sign-out and an entry
 /// the router cannot support. Records the entries opened.
@@ -59,16 +60,14 @@ Future<List<String>> _pumpHub(WidgetTester tester) async {
 void main() {
   tearDown(PlatformUiCapabilities.resetDebugOverrides);
 
-  testWidgets('Android: a raised card of list tiles under a bold header', (
-    tester,
-  ) async {
+  testWidgets('Android: a group of list tiles under a header', (tester) async {
     PlatformUiCapabilities.debugPlatformOverride = TargetPlatform.android;
     final opened = await _pumpHub(tester);
 
-    expect(find.byType(Card), findsOneWidget);
+    expect(find.byType(EscaleGroup), findsOneWidget);
     expect(find.byType(ListTile), findsNWidgets(4));
     expect(find.byType(AdaptiveFormSection), findsNothing);
-    expect(find.text('DEVICE MANAGEMENT'), findsOneWidget);
+    expect(find.text('Device management'), findsOneWidget);
 
     await tester.tap(find.text('Services'));
     expect(opened, ['Services']);

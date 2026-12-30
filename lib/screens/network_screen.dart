@@ -1,4 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Icons;
+import 'package:luci_mobile/design/escale_theme.dart';
+import 'package:luci_mobile/design/icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:luci_mobile/design/luci_design_system.dart';
@@ -212,7 +214,7 @@ class _OverviewStrip extends StatelessWidget {
                 color: iface.up
                     ? scheme.primaryContainer
                     : scheme.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(999),
+                borderRadius: EscaleShapes.small,
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,

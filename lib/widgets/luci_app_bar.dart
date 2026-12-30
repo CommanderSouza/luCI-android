@@ -1,5 +1,6 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:luci_mobile/design/icons.dart';
+import 'package:material_ui/material_ui.dart' hide Icons;
 import 'package:flutter/services.dart';
 import 'package:luci_mobile/design/luci_design_system.dart';
 import 'package:luci_mobile/l10n/luci_localizations.dart';
@@ -12,7 +13,6 @@ class LuciAppBar extends StatelessWidget implements PreferredSizeWidget {
   final bool showBack;
   final List<Widget>? actions;
   final Color? backgroundColor;
-  final double elevation;
 
   const LuciAppBar({
     super.key,
@@ -22,49 +22,24 @@ class LuciAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.showBack = false,
     this.actions,
     this.backgroundColor,
-    this.elevation = 2.0,
   });
 
   @override
   Widget build(BuildContext context) {
     if (PlatformUiCapabilities.isIOS) return _buildCupertino(context);
-    final theme = Theme.of(context);
     return AppBar(
       automaticallyImplyLeading: false,
-      backgroundColor: backgroundColor ?? theme.colorScheme.surface,
-      elevation: elevation,
-      scrolledUnderElevation: elevation,
+      backgroundColor: backgroundColor,
       centerTitle: centerTitle,
-      titleSpacing: 16.0,
       leading: showBack
           ? IconButton(
-              icon: Icon(
-                Icons.arrow_back_ios_new_rounded,
-                color: theme.colorScheme.onSurface,
-              ),
+              icon: const Icon(Icons.arrow_back),
               onPressed: () => Navigator.of(context).maybePop(),
               tooltip: context.l10n.back,
             )
           : null,
-      title:
-          titleWidget ??
-          (title != null
-              ? Text(
-                  title!,
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: theme.colorScheme.onSurface,
-                  ),
-                )
-              : null),
+      title: titleWidget ?? (title != null ? Text(title!) : null),
       actions: actions,
-      shadowColor: theme.shadowColor,
-      surfaceTintColor: backgroundColor ?? theme.colorScheme.surface,
-      systemOverlayStyle: Theme.of(context).brightness == Brightness.dark
-          ? Theme.of(context).appBarTheme.systemOverlayStyle
-                ?.copyWith(statusBarBrightness: Brightness.dark)
-          : Theme.of(context).appBarTheme.systemOverlayStyle
-                ?.copyWith(statusBarBrightness: Brightness.light),
     );
   }
 
@@ -181,22 +156,13 @@ class LuciSectionHeader extends StatelessWidget {
       );
     }
     return Padding(
-      padding: const EdgeInsets.only(
-        left: LuciSpacing.md,
-        right: LuciSpacing.md,
-        top: LuciSpacing.xl,
-        bottom: LuciSpacing.sm,
+      padding: const EdgeInsets.fromLTRB(
+        kEscaleMargin + LuciSpacing.md,
+        LuciSpacing.md,
+        kEscaleMargin + LuciSpacing.md,
+        LuciSpacing.sm,
       ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              title.toUpperCase(),
-              style: LuciTextStyles.sectionHeader(context),
-            ),
-          ),
-        ],
-      ),
+      child: Text(title, style: LuciTextStyles.sectionHeader(context)),
     );
   }
 }
@@ -239,8 +205,7 @@ class LuciErrorDisplay extends StatelessWidget {
             const SizedBox(height: LuciSpacing.lg),
             Text(
               title,
-              style: textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.bold,
+              style: textTheme.titleMedium?.copyWith(
                 color: colorScheme.onSurface,
               ),
               textAlign: TextAlign.center,
@@ -302,16 +267,11 @@ class LuciEmptyState extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              icon,
-              color: colorScheme.onSurfaceVariant.withValues(alpha: 0.4),
-              size: 64,
-            ),
+            Icon(icon, color: colorScheme.onSurfaceVariant, size: 64),
             const SizedBox(height: LuciSpacing.lg),
             Text(
               title,
-              style: textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w600,
+              style: textTheme.titleMedium?.copyWith(
                 color: colorScheme.onSurface,
               ),
               textAlign: TextAlign.center,

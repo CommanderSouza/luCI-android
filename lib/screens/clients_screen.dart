@@ -1,6 +1,10 @@
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
+import 'package:luci_mobile/design/escale_theme.dart';
+
+import 'package:luci_mobile/design/icons.dart';
+
+import 'package:material_ui/material_ui.dart' hide Icons;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:luci_mobile/l10n/failure_text.dart';
 import 'package:luci_mobile/state/app_state_provider.dart';
@@ -128,8 +132,6 @@ class _ClientsScreenState extends ConsumerState<ClientsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
     final watchedAppState = ref.watch(appStateProvider);
     // Recompute future only when selected router changes
     Future<List<Client>>? future = _clientsFuture;
@@ -189,9 +191,7 @@ class _ClientsScreenState extends ConsumerState<ClientsScreen> {
                             LuciSkeleton(
                               width: double.infinity,
                               height: 56,
-                              borderRadius: BorderRadius.circular(
-                                LuciSpacing.sm,
-                              ),
+                              borderRadius: EscaleShapes.small,
                             ),
                             SizedBox(height: LuciSpacing.md),
                             // Client list skeletons
@@ -244,10 +244,12 @@ class _ClientsScreenState extends ConsumerState<ClientsScreen> {
                     return Column(
                       children: [
                         Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16.0,
-                            vertical: 8.0,
-                          ),
+                          padding: PlatformUiCapabilities.isIOS
+                              ? const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 8,
+                                )
+                              : const EdgeInsets.fromLTRB(12, 4, 12, 8),
                           // The system search field on iOS; the controller's
                           // listener filters either way.
                           child: PlatformUiCapabilities.isIOS
@@ -255,46 +257,17 @@ class _ClientsScreenState extends ConsumerState<ClientsScreen> {
                                   controller: _searchController,
                                   placeholder: context.l10n.clientSearchHint,
                                 )
-                              : TextField(
-                                  autofocus: false,
-                                  onChanged: (value) {
-                                    // No need to setState here, listener handles it
-                                  },
+                              : EscaleSearchField(
                                   controller: _searchController,
-                                  decoration: InputDecoration(
-                                    hintText: context.l10n.clientSearchHint,
-                                    prefixIcon: const Icon(Icons.search),
-                                    suffixIcon: _searchQuery.isNotEmpty
-                                        ? IconButton(
-                                            icon: const Icon(Icons.clear),
-                                            onPressed: () {
-                                              setState(() {
-                                                _searchController.clear();
-                                              });
-                                            },
-                                            tooltip: context.l10n.clearSearch,
-                                          )
-                                        : null,
-                                    filled: true,
-                                    fillColor: colorScheme
-                                        .surfaceContainerHighest
-                                        .withValues(alpha: 0.8),
-                                    border: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(24.0),
-                                      borderSide: BorderSide.none,
-                                    ),
-                                    hintStyle: TextStyle(
-                                      color: colorScheme.onSurfaceVariant
-                                          .withValues(alpha: 0.7),
-                                    ),
-                                  ),
+                                  hint: context.l10n.clientSearchHint,
+                                  clearLabel: context.l10n.clearSearch,
                                 ),
                         ),
                         if (_canAggregate)
                           Padding(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 16.0,
-                              vertical: 4.0,
+                              horizontal: 12,
+                              vertical: 4,
                             ),
                             child: AdaptiveSegmentedControl(
                               labels: [context.l10n.all, context.l10n.selected],
@@ -302,10 +275,6 @@ class _ClientsScreenState extends ConsumerState<ClientsScreen> {
                                 Icons.apartment,
                                 Icons.router,
                               ],
-                              materialVisualDensity: VisualDensity.compact,
-                              materialPadding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                              ),
                               selectedIndex: _aggregateAllRouters ? 0 : 1,
                               onValueChanged: (index) {
                                 setState(() {
@@ -364,12 +333,13 @@ class _ClientsScreenState extends ConsumerState<ClientsScreen> {
                                     );
                                   },
                                 )
-                              : ListView.separated(
-                                  padding: EdgeInsets.only(
-                                    bottom: 16 + TabBarInset.of(context),
+                              : EscaleListView(
+                                  padding: EdgeInsets.fromLTRB(
+                                    kEscaleMargin,
+                                    8,
+                                    kEscaleMargin,
+                                    16 + TabBarInset.of(context),
                                   ),
-                                  separatorBuilder: (context, idx) =>
-                                      const SizedBox(height: 4),
                                   itemCount: filteredClients.length,
                                   itemBuilder: (context, index) {
                                     final client = filteredClients[index];
@@ -382,37 +352,31 @@ class _ClientsScreenState extends ConsumerState<ClientsScreen> {
                                       direction: LuciSlideDirection.up,
                                       delay: Duration(milliseconds: index * 50),
                                       distance: 30,
-                                      child: Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 16.0,
-                                          vertical: 8.0,
-                                        ),
-                                        child: _UnifiedClientCard(
-                                          client: client,
-                                          isExpanded: isExpanded,
-                                          onTap: () {
-                                            setState(() {
-                                              if (isExpanded) {
-                                                _expandedClientKeys.remove(
-                                                  clientKey,
-                                                );
-                                              } else {
-                                                _expandedClientKeys.add(
-                                                  clientKey,
-                                                );
-                                              }
-                                            });
-                                          },
-                                          onOpenDetails: () =>
-                                              Navigator.of(context).push(
-                                                MaterialPageRoute(
-                                                  builder: (_) =>
-                                                      ClientDetailScreen(
-                                                        client: client,
-                                                      ),
-                                                ),
+                                      child: _UnifiedClientCard(
+                                        client: client,
+                                        isExpanded: isExpanded,
+                                        onTap: () {
+                                          setState(() {
+                                            if (isExpanded) {
+                                              _expandedClientKeys.remove(
+                                                clientKey,
+                                              );
+                                            } else {
+                                              _expandedClientKeys.add(
+                                                clientKey,
+                                              );
+                                            }
+                                          });
+                                        },
+                                        onOpenDetails: () =>
+                                            Navigator.of(context).push(
+                                              MaterialPageRoute(
+                                                builder: (_) =>
+                                                    ClientDetailScreen(
+                                                      client: client,
+                                                    ),
                                               ),
-                                        ),
+                                            ),
                                       ),
                                     );
                                   },
@@ -487,117 +451,83 @@ class _UnifiedClientCardState extends State<_UnifiedClientCard>
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    return Card(
-      elevation: widget.isExpanded ? 6 : 2,
-      margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18.0),
-        side: BorderSide(
-          color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.10),
-          width: 1,
-        ),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: AnimatedScale(
-        scale: widget.isExpanded ? 1.02 : 1.0,
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeOutBack,
-        child: Column(
-          children: [
-            InkWell(
-              onTap: widget.onOpenDetails,
-              borderRadius: BorderRadius.circular(18.0),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16.0,
-                  vertical: 8.0,
+    return Column(
+      children: [
+        InkWell(
+          onTap: widget.onOpenDetails,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 12, 4, 12),
+            child: Row(
+              children: [
+                _ClientAvatar(
+                  client: widget.client,
+                  emphasised: widget.isExpanded,
                 ),
-                child: Row(
-                  children: [
-                    _ClientAvatar(
-                      client: widget.client,
-                      emphasised: widget.isExpanded,
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            widget.client.hostname,
-                            style: LuciTextStyles.cardTitle(context),
-                            semanticsLabel: context.l10n
-                                .clientHostnameSemantics(
-                                  widget.client.hostname,
-                                ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          const SizedBox(height: LuciSpacing.xs),
-                          Container(
-                            margin: const EdgeInsets.only(right: 32),
-                            child: Divider(
-                              color: colorScheme.surfaceContainerHighest
-                                  .withValues(alpha: 0.10),
-                              thickness: 1,
-                              height: 8,
-                            ),
-                          ),
-                          Text(
-                            _minimalSubtitle(widget.client),
-                            style: LuciTextStyles.cardSubtitle(context),
-                            semanticsLabel: context.l10n.clientDetailsSemantics(
-                              _minimalSubtitle(widget.client),
-                            ),
-                          ),
-                          if (widget.client.vendor != null &&
-                              widget.client.vendor!.isNotEmpty)
-                            Text(
-                              widget.client.vendor!,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: colorScheme.onSurface.withValues(
-                                  alpha: 0.7,
-                                ),
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              semanticsLabel: context.l10n.vendorSemantics(
-                                widget.client.vendor!,
-                              ),
-                            ),
-                        ],
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        widget.client.hostname,
+                        style: LuciTextStyles.cardTitle(context),
+                        semanticsLabel: context.l10n.clientHostnameSemantics(
+                          widget.client.hostname,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                    ),
-                    _buildConnectionTypeChip(context, widget.client),
-                    const SizedBox(width: 8),
-                    AdaptiveButton.sfSymbol(
-                      onPressed: widget.onTap,
-                      sfSymbol: SFSymbol(
-                        widget.isExpanded ? 'chevron.up' : 'chevron.down',
-                        color: colorScheme.onSurfaceVariant,
+                      Text(
+                        _minimalSubtitle(widget.client),
+                        style: LuciTextStyles.cardSubtitle(context),
+                        semanticsLabel: context.l10n.clientDetailsSemantics(
+                          _minimalSubtitle(widget.client),
+                        ),
                       ),
-                      materialIcon: widget.isExpanded
-                          ? Icons.expand_less
-                          : Icons.expand_more,
-                      semanticLabel: widget.isExpanded
-                          ? context.l10n.collapseDetails
-                          : context.l10n.expandDetails,
-                      style: AdaptiveButtonStyle.plain,
-                    ),
-                  ],
+                      if (widget.client.vendor != null &&
+                          widget.client.vendor!.isNotEmpty)
+                        Text(
+                          widget.client.vendor!,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colorScheme.onSurface.withValues(alpha: 0.7),
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          semanticsLabel: context.l10n.vendorSemantics(
+                            widget.client.vendor!,
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
-              ),
+                _buildConnectionTypeChip(context, widget.client),
+                const SizedBox(width: 8),
+                AdaptiveButton.sfSymbol(
+                  onPressed: widget.onTap,
+                  sfSymbol: SFSymbol(
+                    widget.isExpanded ? 'chevron.up' : 'chevron.down',
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                  materialIcon: widget.isExpanded
+                      ? Icons.expand_less
+                      : Icons.expand_more,
+                  semanticLabel: widget.isExpanded
+                      ? context.l10n.collapseDetails
+                      : context.l10n.expandDetails,
+                  style: AdaptiveButtonStyle.plain,
+                ),
+              ],
             ),
-            if (widget.isExpanded)
-              Column(
-                children: [
-                  const Divider(height: 1, indent: 16, endIndent: 16),
-                  _buildClientDetails(context, widget.client),
-                ],
-              ),
-          ],
+          ),
         ),
-      ),
+        if (widget.isExpanded)
+          Column(
+            children: [
+              const Divider(height: 1, indent: 16, endIndent: 16),
+              _buildClientDetails(context, widget.client),
+            ],
+          ),
+      ],
     );
   }
 
@@ -628,13 +558,23 @@ class _UnifiedClientCardState extends State<_UnifiedClientCard>
       fgColor = colorScheme.onSurfaceVariant;
     }
 
-    return Chip(
-      label: Text(label),
-      avatar: Icon(icon, size: 16, color: fgColor),
-      backgroundColor: bgColor,
-      labelStyle: theme.textTheme.labelSmall?.copyWith(color: fgColor),
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 0),
-      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: EscaleShapes.small,
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 16, color: fgColor),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: theme.textTheme.labelMedium?.copyWith(color: fgColor),
+          ),
+        ],
+      ),
     );
   }
 
@@ -650,7 +590,7 @@ class _UnifiedClientCardState extends State<_UnifiedClientCard>
     }) {
       return InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: EscaleShapes.small,
         child: Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: LuciSpacing.md,
@@ -694,13 +634,8 @@ class _UnifiedClientCardState extends State<_UnifiedClientCard>
       );
     }
 
-    return Container(
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest.withValues(
-          alpha: 0.18,
-        ),
-        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(18)),
-      ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
       child: Column(
         children: [
           detailRow(
@@ -812,8 +747,8 @@ String _connectionLabel(BuildContext context, Client client) {
   };
 }
 
-/// A client's icon with a dot for whether it is online: green online,
-/// grey offline, amber when the router did not say.
+/// A client's icon with a dot for whether it is online: the main
+/// colour online, grey offline, a third when the router did not say.
 class _ClientAvatar extends StatelessWidget {
   const _ClientAvatar({required this.client, this.emphasised = false});
 
@@ -829,7 +764,7 @@ class _ClientAvatar extends StatelessWidget {
     // iOS, the card on Android.
     final ring = PlatformUiCapabilities.isIOS
         ? CupertinoColors.secondarySystemGroupedBackground.resolveFrom(context)
-        : colorScheme.surface;
+        : colorScheme.surfaceBright;
     return Stack(
       alignment: Alignment.topRight,
       children: [
@@ -844,7 +779,7 @@ class _ClientAvatar extends StatelessWidget {
             duration: const Duration(milliseconds: 500),
             curve: Curves.elasticOut,
             child: Icon(
-              Icons.person_outline,
+              Icons.devices_other_outlined,
               color: colorScheme.primary,
               size: 22,
               semanticLabel: context.l10n.clientIcon,
@@ -863,10 +798,10 @@ class _ClientAvatar extends StatelessWidget {
               height: 10,
               decoration: BoxDecoration(
                 color: client.isOnline == false
-                    ? Colors.grey
+                    ? colorScheme.outline
                     : client.isOnline == true
-                    ? Colors.green
-                    : Colors.amber,
+                    ? colorScheme.primary
+                    : colorScheme.tertiary,
                 shape: BoxShape.circle,
                 border: Border.all(color: ring, width: 1.5),
               ),

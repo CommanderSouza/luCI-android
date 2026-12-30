@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:luci_mobile/services/haptics.dart';
 
 import 'adaptive_controls.dart';
+import 'escale_group.dart';
 import 'platform_ui_capabilities.dart';
 
 class AdaptiveSwitch extends StatefulWidget {
@@ -373,8 +374,6 @@ class AdaptiveSegmentedControl extends StatelessWidget {
     this.selectedTextColor,
     this.semanticLabel,
     this.materialIcons,
-    this.materialVisualDensity,
-    this.materialPadding,
   });
 
   final List<String> labels;
@@ -386,12 +385,6 @@ class AdaptiveSegmentedControl extends StatelessWidget {
   /// the platform's do; use [sfSymbols] for icon-only segments everywhere.
   final List<IconData>? materialIcons;
 
-  /// Material's segment density. Given one, Material sizes the control
-  /// itself rather than holding it to [height].
-  final VisualDensity? materialVisualDensity;
-
-  /// Material's padding inside each segment.
-  final EdgeInsetsGeometry? materialPadding;
   final Color? color;
   final double height;
   final bool shrinkWrap;
@@ -495,38 +488,16 @@ class AdaptiveSegmentedControl extends StatelessWidget {
       return _labelled(control);
     }
 
-    Widget control = ConstrainedBox(
-      constraints: BoxConstraints(
-        minHeight: materialVisualDensity == null ? height : 0,
-      ),
-      child: SegmentedButton<int>(
-        style: SegmentedButton.styleFrom(
-          visualDensity: materialVisualDensity,
-          padding: materialPadding,
-        ),
-        segments: [
-          for (var index = 0; index < count; index++)
-            ButtonSegment<int>(
-              value: index,
-              label: fallbackIcon(iconAt(index)) == null
-                  ? Text(labels[index])
-                  : null,
-              icon: fallbackIcon(iconAt(index)) != null
-                  ? Icon(
-                      fallbackIcon(iconAt(index))!,
-                      semanticLabel: labels[index],
-                    )
-                  : materialIcons != null && index < materialIcons!.length
-                  ? Icon(materialIcons![index])
-                  : null,
-            ),
-        ],
-        selected: {selectedIndex},
-        showSelectedIcon: false,
-        onSelectionChanged: enabled
-            ? (selection) => handleSelection(selection.first)
-            : null,
-      ),
+    Widget control = EscaleButtonGroup<int>(
+      values: [for (var index = 0; index < count; index++) index],
+      selected: selectedIndex,
+      label: (index) => fallbackIcon(iconAt(index)) == null
+          ? Text(labels[index])
+          : Icon(fallbackIcon(iconAt(index)), semanticLabel: labels[index]),
+      icon: (index) => materialIcons != null && index < materialIcons!.length
+          ? Icon(materialIcons![index])
+          : null,
+      onSelected: enabled ? handleSelection : null,
     );
     if (shrinkWrap) {
       control = Center(child: IntrinsicWidth(child: control));

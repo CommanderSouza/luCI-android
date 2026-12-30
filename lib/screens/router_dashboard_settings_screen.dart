@@ -1,6 +1,8 @@
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
+import 'package:luci_mobile/design/icons.dart';
+
+import 'package:material_ui/material_ui.dart' hide Icons;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:luci_mobile/main.dart';
 import 'package:luci_mobile/models/dashboard_preferences.dart';
@@ -274,101 +276,44 @@ class _RouterDashboardSettingsScreenState
     required String title,
     required String subtitle,
     required List<Widget> children,
-    IconData? icon,
-    bool initiallyExpanded = false,
-  }) {
-    return Card(
-      elevation: 2,
-      margin: EdgeInsets.symmetric(
-        horizontal: LuciSpacing.md,
-        vertical: LuciSpacing.sm,
+  }) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      LuciSectionHeader(title),
+      EscaleGroup(children: children),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(28, 8, 28, 0),
+        child: Text(subtitle, style: LuciTextStyles.cardSubtitle(context)),
       ),
-      shape: RoundedRectangleBorder(
-        borderRadius: LuciCardStyles.standardRadius,
-      ),
-      child: Theme(
-        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-        child: ExpansionTile(
-          leading: icon != null
-              ? Icon(icon, color: Theme.of(context).colorScheme.primary)
-              : null,
-          title: Text(title, style: LuciTextStyles.cardTitle(context)),
-          subtitle: Padding(
-            padding: const EdgeInsets.only(top: 4.0),
-            child: Text(subtitle, style: LuciTextStyles.cardSubtitle(context)),
-          ),
-          initiallyExpanded: initiallyExpanded,
-          shape: RoundedRectangleBorder(
-            borderRadius: LuciCardStyles.standardRadius,
-          ),
-          childrenPadding: EdgeInsets.symmetric(
-            horizontal: LuciSpacing.md,
-            vertical: LuciSpacing.sm,
-          ),
-          children: children,
-        ),
-      ),
-    );
-  }
+    ],
+  );
 
   Widget _buildThroughputSection() {
     final interfaces = _availableWiredInterfaces.toList()..sort();
-    return _buildSection(
-      title: context.l10n.throughputMonitoring,
-      subtitle: context.l10n.throughputMonitoringDescription,
-      icon: Icons.speed,
-      initiallyExpanded: true,
-      children: [
-        Container(
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surfaceContainerHighest
-                .withValues(alpha: 0.3),
-            borderRadius: BorderRadius.circular(12),
+    return RadioGroup<String>(
+      groupValue: _preferences.primaryThroughputInterface,
+      onChanged: _setPrimaryThroughput,
+      child: _buildSection(
+        title: context.l10n.throughputMonitoring,
+        subtitle: context.l10n.throughputMonitoringDescription,
+        children: [
+          AdaptiveSwitchListTile(
+            title: Text(context.l10n.showAllInterfaces),
+            value: _preferences.showAllThroughput,
+            onChanged: (value) => _setShowAllThroughput(value, interfaces),
           ),
-          child: Column(
-            children: [
-              AdaptiveSwitchListTile(
-                title: Text(
-                  context.l10n.showAllInterfaces,
-                  style: LuciTextStyles.detailValue(context)
-                      .copyWith(fontWeight: FontWeight.w600),
+          if (!_preferences.showAllThroughput && interfaces.isNotEmpty)
+            for (final iface in interfaces)
+              RadioListTile<String>(
+                title: Text(iface),
+                secondary: Icon(
+                  Icons.lan,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
-                value: _preferences.showAllThroughput,
-                onChanged: (value) => _setShowAllThroughput(value, interfaces),
+                value: iface,
               ),
-            ],
-          ),
-        ),
-        if (!_preferences.showAllThroughput && interfaces.isNotEmpty) ...[
-          SizedBox(height: LuciSpacing.sm),
-          RadioGroup<String>(
-            groupValue: _preferences.primaryThroughputInterface,
-            onChanged: _setPrimaryThroughput,
-            child: Column(
-              children: interfaces.map((iface) {
-                return Padding(
-                  padding: EdgeInsets.symmetric(vertical: LuciSpacing.xs),
-                  child: RadioListTile<String>(
-                    title: Text(
-                      iface,
-                      style: LuciTextStyles.detailValue(context),
-                    ),
-                    secondary: Icon(
-                      Icons.lan,
-                      size: 20,
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-                    value: iface,
-                    activeColor: Theme.of(context).colorScheme.primary,
-                    controlAffinity: ListTileControlAffinity.leading,
-                    dense: true,
-                  ),
-                );
-              }).toList(),
-            ),
-          ),
         ],
-      ],
+      ),
     );
   }
 
@@ -378,55 +323,27 @@ class _RouterDashboardSettingsScreenState
     return _buildSection(
       title: context.l10n.wirelessNetworks,
       subtitle: context.l10n.wirelessNetworksDescription,
-      icon: Icons.wifi,
       children: [
-        Container(
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surfaceContainerHighest
-                .withValues(alpha: 0.3),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Column(
-            children: [
-              AdaptiveSwitchListTile(
-                title: Text(
-                  context.l10n.showAllNetworks,
-                  style: LuciTextStyles.detailValue(context)
-                      .copyWith(fontWeight: FontWeight.w600),
-                ),
-                value: _preferences.enabledWirelessInterfaces.isEmpty,
-                onChanged: _setShowAllWireless,
-              ),
-            ],
-          ),
+        AdaptiveSwitchListTile(
+          title: Text(context.l10n.showAllNetworks),
+          value: _preferences.enabledWirelessInterfaces.isEmpty,
+          onChanged: _setShowAllWireless,
         ),
         if (_preferences.enabledWirelessInterfaces.isNotEmpty) ...[
-          SizedBox(height: LuciSpacing.sm),
           ...sortedInterfaces.map((interface) {
             final isEnabled = _preferences.enabledWirelessInterfaces.contains(
               interface,
             );
-            return Padding(
-              padding: EdgeInsets.symmetric(vertical: LuciSpacing.xs),
-              child: AdaptiveCheckboxListTile(
-                title: Text(
-                  interface,
-                  style: LuciTextStyles.detailValue(context),
-                ),
-                secondary: Icon(
-                  Icons.wifi,
-                  size: 20,
-                  color: isEnabled
-                      ? Theme.of(context).colorScheme.primary
-                      : Theme.of(context).colorScheme.onSurfaceVariant
-                            .withValues(alpha: 0.5),
-                ),
-                value: isEnabled,
-                onChanged: (value) => _setWireless(interface, value),
-                activeColor: Theme.of(context).colorScheme.primary,
-                controlAffinity: ListTileControlAffinity.leading,
-                dense: true,
+            return AdaptiveCheckboxListTile(
+              title: Text(interface),
+              secondary: Icon(
+                Icons.wifi,
+                color: isEnabled
+                    ? Theme.of(context).colorScheme.primary
+                    : Theme.of(context).colorScheme.outline,
               ),
+              value: isEnabled,
+              onChanged: (value) => _setWireless(interface, value),
             );
           }),
         ],
@@ -440,57 +357,29 @@ class _RouterDashboardSettingsScreenState
     return _buildSection(
       title: context.l10n.networkInterfaces,
       subtitle: context.l10n.networkInterfacesDescription,
-      icon: Icons.cable,
       children: [
-        Container(
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surfaceContainerHighest
-                .withValues(alpha: 0.3),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Column(
-            children: [
-              AdaptiveSwitchListTile(
-                title: Text(
-                  context.l10n.showAllInterfaces,
-                  style: LuciTextStyles.detailValue(context)
-                      .copyWith(fontWeight: FontWeight.w600),
-                ),
-                value: _preferences.enabledWiredInterfaces.isEmpty,
-                onChanged: _setShowAllWired,
-              ),
-            ],
-          ),
+        AdaptiveSwitchListTile(
+          title: Text(context.l10n.showAllInterfaces),
+          value: _preferences.enabledWiredInterfaces.isEmpty,
+          onChanged: _setShowAllWired,
         ),
         if (_preferences.enabledWiredInterfaces.isNotEmpty) ...[
-          SizedBox(height: LuciSpacing.sm),
           ...sortedInterfaces.map((interface) {
             final isEnabled = _preferences.enabledWiredInterfaces.contains(
               interface,
             );
             final description = _getInterfaceDescription(interface);
-            return Padding(
-              padding: EdgeInsets.symmetric(vertical: LuciSpacing.xs),
-              child: AdaptiveCheckboxListTile(
-                title: Text(
-                  interface.toUpperCase(),
-                  style: LuciTextStyles.detailValue(context),
-                ),
-                subtitle: description,
-                secondary: Icon(
-                  Icons.cable,
-                  size: 20,
-                  color: isEnabled
-                      ? Theme.of(context).colorScheme.primary
-                      : Theme.of(context).colorScheme.onSurfaceVariant
-                            .withValues(alpha: 0.5),
-                ),
-                value: isEnabled,
-                onChanged: (value) => _setWired(interface, value),
-                activeColor: Theme.of(context).colorScheme.primary,
-                controlAffinity: ListTileControlAffinity.leading,
-                dense: description != null,
+            return AdaptiveCheckboxListTile(
+              title: Text(interface.toUpperCase()),
+              subtitle: description,
+              secondary: Icon(
+                Icons.cable,
+                color: isEnabled
+                    ? Theme.of(context).colorScheme.primary
+                    : Theme.of(context).colorScheme.outline,
               ),
+              value: isEnabled,
+              onChanged: (value) => _setWired(interface, value),
             );
           }),
         ],

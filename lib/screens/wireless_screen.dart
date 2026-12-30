@@ -1,4 +1,5 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Icons;
+import 'package:luci_mobile/design/icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:luci_mobile/l10n/failure_text.dart';
@@ -49,7 +50,7 @@ class _WirelessScreenState extends ConsumerState<WirelessScreen> {
         onRefresh: () async => ref.invalidate(wirelessConfigProvider),
         child: async.when(
           loading: () => ListView(
-            padding: const EdgeInsets.all(LuciSpacing.md),
+            padding: const EdgeInsets.all(kEscaleMargin),
             children: const [
               LuciCardSkeleton(contentLines: 3),
               SizedBox(height: LuciSpacing.md),
@@ -215,70 +216,40 @@ class _RadioCard extends StatelessWidget {
       );
     }
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        LuciSpacing.md,
-        LuciSpacing.md,
-        LuciSpacing.md,
-        0,
-      ),
-      child: LuciCardStyles.standardCardWrapper(
-        context: context,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                radioIcon,
-                const SizedBox(width: LuciSpacing.sm),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        radio.label,
-                        style: LuciTextStyles.cardTitle(context),
-                      ),
-                      Text(
-                        _radioSummary(context, radio),
-                        style: LuciTextStyles.cardSubtitle(context),
-                      ),
-                    ],
-                  ),
-                ),
-                settings,
-                radioSwitch,
-              ],
+      padding: const EdgeInsets.only(top: kEscaleMargin),
+      child: EscaleGroup(
+        children: [
+          ListTile(
+            leading: radioIcon,
+            title: Text(radio.label),
+            subtitle: Text(_radioSummary(context, radio)),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [settings, radioSwitch],
             ),
-            const Divider(height: LuciSpacing.lg),
-            for (final n in aps)
-              _NetworkRow(
-                network: n,
-                busy: busy,
-                onToggle: (on) => onToggleNetwork(n, on),
-                onEdit: () => onEdit(n),
-              ),
-            // Station-mode entries are how this router joins someone else's
-            // network; editing them here would be a different task.
-            for (final n in others)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                dense: true,
-                leading: const Icon(Icons.link, size: 20),
-                title: Text(n.ssid ?? l10n.unknown),
-                subtitle: Text(l10n.clientStationMode),
-              ),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: AdaptiveButton(
-                onPressed: busy ? null : onAdd,
-                label: l10n.addNetwork,
-                sfSymbol: const SFSymbol('plus'),
-                materialIcon: Icons.add,
-                style: AdaptiveButtonStyle.plain,
-              ),
+          ),
+          for (final n in aps)
+            _NetworkRow(
+              network: n,
+              busy: busy,
+              onToggle: (on) => onToggleNetwork(n, on),
+              onEdit: () => onEdit(n),
             ),
-          ],
-        ),
+          // Station-mode entries are how this router joins someone else's
+          // network; editing them here would be a different task.
+          for (final n in others)
+            ListTile(
+              leading: const Icon(Icons.link),
+              title: Text(n.ssid ?? l10n.unknown),
+              subtitle: Text(l10n.clientStationMode),
+            ),
+          ListTile(
+            enabled: !busy,
+            leading: const Icon(Icons.add),
+            title: Text(l10n.addNetwork),
+            onTap: onAdd,
+          ),
+        ],
       ),
     );
   }
@@ -341,7 +312,6 @@ class _NetworkRow extends StatelessWidget {
       );
     }
     return ListTile(
-      contentPadding: EdgeInsets.zero,
       onTap: busy ? null : onEdit,
       leading: lock,
       title: Text(network.ssid ?? l10n.hiddenNetwork),

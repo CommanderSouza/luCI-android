@@ -1,7 +1,10 @@
 import 'dart:async';
-import 'dart:ui';
 
-import 'package:material_ui/material_ui.dart';
+import 'package:luci_mobile/design/escale_theme.dart';
+
+import 'package:luci_mobile/design/icons.dart';
+
+import 'package:material_ui/material_ui.dart' hide Icons;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:luci_mobile/state/app_state.dart';
 import 'package:luci_mobile/l10n/failure_text.dart';
@@ -156,16 +159,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
             children: [
               Text(context.l10n.activateReviewerModeDescription),
               const SizedBox(height: 16),
-              Text(
-                context.l10n.reviewerModeConfirmation,
-                style: TextStyle(fontWeight: FontWeight.bold),
-              ),
+              Text(context.l10n.reviewerModeConfirmation),
               const SizedBox(height: 8),
               TextField(
                 controller: _confirmationController,
                 decoration: InputDecoration(
                   hintText: context.l10n.typeReviewer,
-                  border: const OutlineInputBorder(),
                 ),
                 onChanged: (_) => setDialogState(() {}),
               ),
@@ -356,12 +355,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
           sfSymbol: const SFSymbol('arrow.right.to.line'),
           materialIcon: Icons.login,
           size: AdaptiveButtonSize.large,
-          padding: const EdgeInsets.symmetric(vertical: 18),
-          labelStyle: const TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-          ),
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: EscaleShapes.medium,
           useSmoothRectangleBorder: false,
         ),
       ),
@@ -477,20 +471,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     return Scaffold(
       body: Stack(
         children: [
-          // Modern gradient background
-          Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  colorScheme.primary.withValues(alpha: 0.18),
-                  colorScheme.primaryContainer.withValues(alpha: 0.22),
-                  colorScheme.surface,
-                ],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-            ),
-          ),
           Center(
             child: LayoutBuilder(
               builder: (context, constraints) {
@@ -519,17 +499,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                                 children: [
                                   Text(
                                     context.l10n.appTitle,
-                                    style: textTheme.headlineLarge?.copyWith(
-                                      fontWeight: FontWeight.bold,
-                                    ),
+                                    style: textTheme.headlineMedium,
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
                                     context.l10n.connectToRouter,
-                                    style: textTheme.titleMedium?.copyWith(
-                                      color: colorScheme.onSurface.withValues(
-                                        alpha: 0.8,
-                                      ),
+                                    style: textTheme.bodyMedium?.copyWith(
+                                      color: colorScheme.onSurfaceVariant,
                                     ),
                                   ),
                                   const SizedBox(height: 2),
@@ -560,53 +536,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                                                       ?.copyWith(
                                                         color:
                                                             colorScheme.primary,
-                                                        fontWeight:
-                                                            FontWeight.w600,
-                                                        fontSize: 13,
                                                       ),
                                                 ),
                                                 const SizedBox(height: 12),
-                                                Container(
+                                                SizedBox(
                                                   width: 280,
-                                                  height: 6,
-                                                  decoration: BoxDecoration(
+                                                  child: LinearProgressIndicator(
+                                                    value:
+                                                        _progressAnimController
+                                                            .value,
+                                                    minHeight: 4,
                                                     borderRadius:
-                                                        BorderRadius.circular(
-                                                          12,
-                                                        ),
-                                                    color: colorScheme
-                                                        .surfaceContainerHighest
-                                                        .withValues(alpha: 0.4),
-                                                    border: Border.all(
-                                                      color: colorScheme.outline
-                                                          .withValues(
-                                                            alpha: 0.15,
-                                                          ),
-                                                      width: 0.5,
-                                                    ),
-                                                  ),
-                                                  child: ClipRRect(
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                          12,
-                                                        ),
-                                                    child: LinearProgressIndicator(
-                                                      value:
-                                                          _progressAnimController
-                                                              .value,
-                                                      backgroundColor:
-                                                          Colors.transparent,
-                                                      valueColor:
-                                                          AlwaysStoppedAnimation<
-                                                            Color
-                                                          >(
-                                                            colorScheme.primary
-                                                                .withValues(
-                                                                  alpha: 0.9,
-                                                                ),
-                                                          ),
-                                                      minHeight: 6,
-                                                    ),
+                                                        EscaleShapes.extraSmall,
                                                   ),
                                                 ),
                                               ],
@@ -623,264 +564,177 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                           ),
                         ),
                         const SizedBox(height: 24),
-                        // A frosted card on Android; on iOS the same fields
-                        // as grouped rows, on the gradient.
+                        // A card on Android; on iOS the same fields as
+                        // grouped rows.
                         if (PlatformUiCapabilities.isIOS)
                           _iosForm(context)
                         else
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(20),
-                            child: BackdropFilter(
-                              filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-                              child: Card(
-                                elevation: 8,
-                                color: colorScheme.surface.withValues(
-                                  alpha: 0.85,
-                                ),
-                                shadowColor: colorScheme.primary.withValues(
-                                  alpha: 0.10,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(20),
-                                  side: BorderSide(
-                                    color: colorScheme.outline.withValues(
-                                      alpha: 0.10,
-                                    ),
-                                  ),
-                                ),
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 18.0,
-                                    vertical: 16.0,
-                                  ),
-                                  child: AutofillForm(
-                                    formKey: _formKey,
-                                    child: Builder(
-                                      builder: (context) {
-                                        final appState = ref.watch(
-                                          appStateProvider,
-                                        );
-                                        return Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.stretch,
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: <Widget>[
-                                            Tooltip(
-                                              message: context
-                                                  .l10n
-                                                  .routerAddressHelp,
-                                              child: TextFormField(
-                                                controller: _ipController,
-                                                autofocus: true,
-                                                autofillHints: const [
-                                                  AutofillHints.url,
-                                                ],
-                                                decoration: InputDecoration(
-                                                  labelText: context
-                                                      .l10n
-                                                      .routerAddress,
-                                                  border:
-                                                      const OutlineInputBorder(),
-                                                  prefixIcon: const Icon(
-                                                    Icons.router_outlined,
-                                                  ),
-                                                  helperText: context
-                                                      .l10n
-                                                      .routerAddressExample,
-                                                ),
-                                                textInputAction:
-                                                    TextInputAction.next,
-                                                validator: _validateAddress,
-                                              ),
-                                            ),
-                                            const SizedBox(height: 6),
-                                            if (!_showAlternateAddress)
-                                              Align(
-                                                alignment: Alignment.centerLeft,
-                                                child: AdaptiveButton(
-                                                  onPressed: () => setState(
-                                                    () =>
-                                                        _showAlternateAddress =
-                                                            true,
-                                                  ),
-                                                  label: context
-                                                      .l10n
-                                                      .addFallbackAddress,
-                                                  sfSymbol: const SFSymbol(
-                                                    'plus',
-                                                  ),
-                                                  materialIcon: Icons.add,
-                                                  style:
-                                                      AdaptiveButtonStyle.plain,
-                                                ),
-                                              )
-                                            else ...[
-                                              TextFormField(
-                                                controller:
-                                                    _alternateController,
-                                                decoration: InputDecoration(
-                                                  labelText: context
-                                                      .l10n
-                                                      .fallbackAddress,
-                                                  border:
-                                                      const OutlineInputBorder(),
-                                                  prefixIcon: const Icon(
-                                                    Icons.swap_horiz,
-                                                  ),
-                                                  helperText: context
-                                                      .l10n
-                                                      .fallbackCredentialsHelp,
-                                                  helperMaxLines: 2,
-                                                ),
-                                                textInputAction:
-                                                    TextInputAction.next,
-                                                validator: _validateAlternate,
-                                              ),
+                          Card(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 18.0,
+                                vertical: 16.0,
+                              ),
+                              child: AutofillForm(
+                                formKey: _formKey,
+                                child: Builder(
+                                  builder: (context) {
+                                    final appState = ref.watch(
+                                      appStateProvider,
+                                    );
+                                    return Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.stretch,
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: <Widget>[
+                                        Tooltip(
+                                          message:
+                                              context.l10n.routerAddressHelp,
+                                          child: TextFormField(
+                                            controller: _ipController,
+                                            autofocus: true,
+                                            autofillHints: const [
+                                              AutofillHints.url,
                                             ],
-                                            const SizedBox(height: 10),
-                                            Tooltip(
-                                              message:
-                                                  context.l10n.usernameHelp,
-                                              child: TextFormField(
-                                                controller: _usernameController,
-                                                autofillHints: const [
-                                                  AutofillHints.username,
-                                                ],
-                                                decoration: InputDecoration(
-                                                  labelText:
-                                                      context.l10n.username,
-                                                  border:
-                                                      const OutlineInputBorder(),
-                                                  prefixIcon: const Icon(
-                                                    Icons.person_outline,
-                                                  ),
-                                                  helperText: context
-                                                      .l10n
-                                                      .usernameDefaultHelp,
+                                            decoration: InputDecoration(
+                                              labelText:
+                                                  context.l10n.routerAddress,
+                                              prefixIcon: const Icon(
+                                                Icons.router_outlined,
+                                              ),
+                                              helperText: context
+                                                  .l10n
+                                                  .routerAddressExample,
+                                            ),
+                                            textInputAction:
+                                                TextInputAction.next,
+                                            validator: _validateAddress,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 6),
+                                        if (!_showAlternateAddress)
+                                          Align(
+                                            alignment: Alignment.centerLeft,
+                                            child: AdaptiveButton(
+                                              onPressed: () => setState(
+                                                () => _showAlternateAddress =
+                                                    true,
+                                              ),
+                                              label: context
+                                                  .l10n
+                                                  .addFallbackAddress,
+                                              sfSymbol: const SFSymbol('plus'),
+                                              materialIcon: Icons.add,
+                                              style: AdaptiveButtonStyle.plain,
+                                            ),
+                                          )
+                                        else ...[
+                                          TextFormField(
+                                            controller: _alternateController,
+                                            decoration: InputDecoration(
+                                              labelText:
+                                                  context.l10n.fallbackAddress,
+                                              prefixIcon: const Icon(
+                                                Icons.swap_horiz,
+                                              ),
+                                              helperText: context
+                                                  .l10n
+                                                  .fallbackCredentialsHelp,
+                                              helperMaxLines: 2,
+                                            ),
+                                            textInputAction:
+                                                TextInputAction.next,
+                                            validator: _validateAlternate,
+                                          ),
+                                        ],
+                                        const SizedBox(height: 10),
+                                        Tooltip(
+                                          message: context.l10n.usernameHelp,
+                                          child: TextFormField(
+                                            controller: _usernameController,
+                                            autofillHints: const [
+                                              AutofillHints.username,
+                                            ],
+                                            decoration: InputDecoration(
+                                              labelText: context.l10n.username,
+                                              prefixIcon: const Icon(
+                                                Icons.person_outline,
+                                              ),
+                                              helperText: context
+                                                  .l10n
+                                                  .usernameDefaultHelp,
+                                            ),
+                                            textInputAction:
+                                                TextInputAction.next,
+                                            validator: _validateUsername,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 10),
+                                        Tooltip(
+                                          message: context.l10n.passwordHelp,
+                                          child: TextFormField(
+                                            controller: _passwordController,
+                                            obscureText: !_passwordVisible,
+                                            autofillHints: const [
+                                              AutofillHints.password,
+                                            ],
+                                            decoration: InputDecoration(
+                                              labelText: context.l10n.password,
+                                              prefixIcon: const Icon(
+                                                Icons.lock_outline,
+                                              ),
+                                              helperText: context
+                                                  .l10n
+                                                  .routerPasswordHelp,
+                                              suffixIcon: IconButton(
+                                                icon: Icon(
+                                                  _passwordVisible
+                                                      ? Icons
+                                                            .visibility_outlined
+                                                      : Icons
+                                                            .visibility_off_outlined,
                                                 ),
-                                                textInputAction:
-                                                    TextInputAction.next,
-                                                validator: _validateUsername,
-                                              ),
-                                            ),
-                                            const SizedBox(height: 10),
-                                            Tooltip(
-                                              message:
-                                                  context.l10n.passwordHelp,
-                                              child: TextFormField(
-                                                controller: _passwordController,
-                                                obscureText: !_passwordVisible,
-                                                autofillHints: const [
-                                                  AutofillHints.password,
-                                                ],
-                                                decoration: InputDecoration(
-                                                  labelText:
-                                                      context.l10n.password,
-                                                  border:
-                                                      const OutlineInputBorder(),
-                                                  prefixIcon: const Icon(
-                                                    Icons.lock_outline,
-                                                  ),
-                                                  helperText: context
-                                                      .l10n
-                                                      .routerPasswordHelp,
-                                                  suffixIcon: IconButton(
-                                                    icon: Icon(
-                                                      _passwordVisible
-                                                          ? Icons
-                                                                .visibility_outlined
-                                                          : Icons
-                                                                .visibility_off_outlined,
-                                                    ),
-                                                    onPressed: () => setState(
-                                                      () => _passwordVisible =
-                                                          !_passwordVisible,
-                                                    ),
-                                                    tooltip: _passwordVisible
-                                                        ? context
-                                                              .l10n
-                                                              .hidePassword
-                                                        : context
-                                                              .l10n
-                                                              .showPassword,
-                                                  ),
+                                                onPressed: () => setState(
+                                                  () => _passwordVisible =
+                                                      !_passwordVisible,
                                                 ),
-                                                textInputAction:
-                                                    TextInputAction.done,
+                                                tooltip: _passwordVisible
+                                                    ? context.l10n.hidePassword
+                                                    : context.l10n.showPassword,
                                               ),
                                             ),
-                                            AnimatedSwitcher(
-                                              duration: const Duration(
-                                                milliseconds: 300,
-                                              ),
-                                              child:
-                                                  _loginError(
-                                                        context,
-                                                        appState,
-                                                      ) !=
-                                                      null
-                                                  ? Padding(
-                                                      key: const ValueKey(
-                                                        'error',
+                                            textInputAction:
+                                                TextInputAction.done,
+                                          ),
+                                        ),
+                                        AnimatedSwitcher(
+                                          duration: const Duration(
+                                            milliseconds: 300,
+                                          ),
+                                          child:
+                                              _loginError(context, appState) !=
+                                                  null
+                                              ? Padding(
+                                                  key: const ValueKey('error'),
+                                                  padding:
+                                                      const EdgeInsets.only(
+                                                        top: 12.0,
                                                       ),
-                                                      padding:
-                                                          const EdgeInsets.only(
-                                                            top: 12.0,
-                                                          ),
-                                                      child: Container(
-                                                        padding:
-                                                            const EdgeInsets.all(
-                                                              10,
-                                                            ),
-                                                        decoration: BoxDecoration(
-                                                          color: colorScheme
-                                                              .errorContainer
-                                                              .withValues(
-                                                                alpha: 1,
-                                                              ),
-                                                          borderRadius:
-                                                              BorderRadius.circular(
-                                                                8,
-                                                              ),
-                                                        ),
-                                                        child: Row(
-                                                          children: [
-                                                            Icon(
-                                                              Icons
-                                                                  .error_outline,
-                                                              color: colorScheme
-                                                                  .onErrorContainer,
-                                                            ),
-                                                            const SizedBox(
-                                                              width: 12,
-                                                            ),
-                                                            Expanded(
-                                                              child: Text(
-                                                                _loginError(
-                                                                  context,
-                                                                  appState,
-                                                                )!,
-                                                                style: textTheme
-                                                                    .bodyMedium
-                                                                    ?.copyWith(
-                                                                      color: colorScheme
-                                                                          .onErrorContainer,
-                                                                    ),
-                                                              ),
-                                                            ),
-                                                          ],
-                                                        ),
-                                                      ),
-                                                    )
-                                                  : const SizedBox.shrink(),
-                                            ),
-                                            const SizedBox(height: 16),
-                                            _connectButton(context, appState),
-                                          ],
-                                        );
-                                      },
-                                    ),
-                                  ),
+                                                  child: EscaleNote(
+                                                    _loginError(
+                                                      context,
+                                                      appState,
+                                                    )!,
+                                                    error: true,
+                                                  ),
+                                                )
+                                              : const SizedBox.shrink(),
+                                        ),
+                                        const SizedBox(height: 16),
+                                        _connectButton(context, appState),
+                                      ],
+                                    );
+                                  },
                                 ),
                               ),
                             ),

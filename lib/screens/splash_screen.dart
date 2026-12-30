@@ -1,6 +1,8 @@
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
+import 'package:luci_mobile/design/icons.dart';
+
+import 'package:material_ui/material_ui.dart' hide Icons;
 import 'package:luci_mobile/services/secure_storage_service.dart';
 import 'package:luci_mobile/config/app_config.dart';
 import 'package:luci_mobile/l10n/luci_localizations.dart';
@@ -61,53 +63,26 @@ class _SplashScreenState extends State<SplashScreen>
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     return Scaffold(
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [
-              colorScheme.primary.withValues(alpha: 0.8),
-              colorScheme.primaryContainer.withValues(alpha: 0.7),
-              colorScheme.surface,
-            ],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-        ),
-        child: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              ScaleTransition(
-                scale: _logoScale,
-                child: Icon(
-                  Icons.router,
-                  size: 100,
-                  color: colorScheme.onSurface,
-                ),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            ScaleTransition(
+              scale: _logoScale,
+              child: Icon(Icons.router, size: 100, color: colorScheme.primary),
+            ),
+            const SizedBox(height: 32),
+            Text(context.l10n.appTitle, style: theme.textTheme.headlineMedium),
+            const SizedBox(height: 8),
+            Text(
+              context.l10n.appTagline,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: colorScheme.onSurfaceVariant,
               ),
-              const SizedBox(height: 32),
-              Text(
-                context.l10n.appTitle,
-                style: theme.textTheme.headlineLarge?.copyWith(
-                  color: colorScheme.onPrimaryContainer,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 1.2,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                context.l10n.appTagline,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  color: colorScheme.onPrimaryContainer.withValues(alpha: 0.8),
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-              const SizedBox(height: 24),
-              const AdaptiveProgressIndicator(),
-            ],
-          ),
+            ),
+            const SizedBox(height: 24),
+            const AdaptiveProgressIndicator(),
+          ],
         ),
       ),
     );

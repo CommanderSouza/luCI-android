@@ -1,4 +1,5 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Icons;
+import 'package:luci_mobile/design/icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:luci_mobile/l10n/failure_text.dart';
@@ -113,7 +114,7 @@ class _LogScreenState extends ConsumerState<LogScreen> {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.all(LuciSpacing.md),
+            padding: const EdgeInsets.all(kEscaleMargin),
             child: AdaptiveSegmentedControl(
               labels: [l10n.systemLog, l10n.kernelLog],
               selectedIndex: _source == _LogSource.system ? 0 : 1,
@@ -129,28 +130,18 @@ class _LogScreenState extends ConsumerState<LogScreen> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: LuciSpacing.md),
+            padding: const EdgeInsets.symmetric(horizontal: kEscaleMargin),
             child: PlatformUiCapabilities.isIOS
                 ? AdaptiveSearchField(
                     controller: _filter,
                     placeholder: l10n.filterLog,
                     onChanged: (_) => setState(() {}),
                   )
-                : TextField(
+                : EscaleSearchField(
                     controller: _filter,
+                    hint: l10n.filterLog,
+                    clearLabel: l10n.clearSearch,
                     onChanged: (_) => setState(() {}),
-                    decoration: InputDecoration(
-                      prefixIcon: const Icon(Icons.search),
-                      hintText: l10n.filterLog,
-                      isDense: true,
-                      border: const OutlineInputBorder(),
-                      suffixIcon: _filter.text.isEmpty
-                          ? null
-                          : IconButton(
-                              icon: const Icon(Icons.clear),
-                              onPressed: () => setState(_filter.clear),
-                            ),
-                    ),
                   ),
           ),
           const SizedBox(height: LuciSpacing.sm),
@@ -191,7 +182,7 @@ class _LogScreenState extends ConsumerState<LogScreen> {
     return ListView.builder(
       // Newest last is how logs read; start the user at the bottom.
       reverse: true,
-      padding: const EdgeInsets.symmetric(horizontal: LuciSpacing.md),
+      padding: const EdgeInsets.symmetric(horizontal: kEscaleMargin),
       itemCount: visible.length,
       itemBuilder: (context, i) =>
           _LogRow(entry: visible[visible.length - 1 - i]),
@@ -207,6 +198,7 @@ class _LogRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme;
     final accent = entry.isProblem
         ? scheme.error
         : entry.isWarning
@@ -236,19 +228,14 @@ class _LogRow extends StatelessWidget {
                 if (entry.timestamp != null)
                   Text(
                     '${entry.timestamp}  ${entry.facility}.${entry.level}',
-                    style: TextStyle(
-                      fontSize: 11,
+                    style: text.bodySmall?.copyWith(
                       color: accent ?? scheme.onSurfaceVariant,
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
                 SelectableText(
                   entry.message ?? entry.raw,
-                  style: const TextStyle(
-                    fontFamily: 'monospace',
-                    fontSize: 12,
-                    height: 1.35,
-                  ),
+                  style: text.bodySmall?.copyWith(fontFamily: 'monospace'),
                 ),
               ],
             ),

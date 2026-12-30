@@ -1,8 +1,9 @@
 import 'package:cupertino_native_better/cupertino_native_better.dart';
+import 'package:luci_mobile/design/icons.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Icons;
 
 import 'package:luci_mobile/services/haptics.dart';
 import 'package:luci_mobile/services/ios_native_dropdown_bridge.dart';

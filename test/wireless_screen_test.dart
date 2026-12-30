@@ -279,13 +279,13 @@ void main() {
     }
   });
 
-  testWidgets('Android: a card per radio, its networks as list tiles', (
+  testWidgets('Android: a group per radio, its networks as list tiles', (
     tester,
   ) async {
     PlatformUiCapabilities.debugPlatformOverride = TargetPlatform.android;
     await _pumpWireless(tester);
 
-    expect(find.byType(ListTile), findsOneWidget);
+    expect(find.byType(ListTile), findsNWidgets(3));
     expect(find.byType(AdaptiveFormSection), findsNothing);
   });
 
